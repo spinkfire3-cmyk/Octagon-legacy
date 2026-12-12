@@ -512,7 +512,7 @@ try{if(G){olEnsureWorld();hub()}else{olIntro()}}catch(e){console.error('UI rende
 @media(max-width:600px){.ol-story-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ol-plan-grid{grid-template-columns:1fr}}
 </style>
 <script id="ol-career-story-system">
-const OL_OLD_FIN=fin,OL_OLD_RND=rnd,OL_OLD_ACTION=olAction;
+const OL_OLD_FIN=fin,OL_OLD_RND=rnd,OL_OLD_ACTION=olAction,OL_OLD_FV=fv;
 const OL_STYLEBOOK={
 "Boxing pressure":{ar:"Striker",desc:"Combination boxing, body work, pocket pressure and layered boxing defence.",mods:{str:7,spd:4,iq:2,wre:-3,bjj:-3}},
 "Muay Thai":{ar:"Striker",desc:"Teep kicks, knees, elbows, clinch control and balanced kick-punch attacks.",mods:{str:5,pwr:5,chn:2,wre:-2}},
@@ -630,7 +630,7 @@ function olCompleteCampWeek(){
  if(recovery==="Extra recovery")fatigue-=8;if(recovery==="Sports physio")fatigue-=10;if(recovery==="Minimal recovery")fatigue+=5;
  G.fat=cl(G.fat+fatigue);if(spar==="Technical"||spar==="Situational")G.a.iq=cl(G.a.iq+.25,20,99);
  if(recovery==="Sports physio"&&G.inj>0)G.inj=Math.max(0,G.inj-1);
- G.rel.coach=cl(G.rel.coach+1);c.week++;c.last={focus,intensity,spar,recovery,target};
+ G.rel.coach=cl(G.rel.coach+1);c.week++;G.wk++;tick();c.last={focus,intensity,spar,recovery,target};
  G.lg.unshift("Camp week "+c.week+": "+focus+", "+intensity.toLowerCase()+", "+spar.toLowerCase()+" sparring, "+recovery.toLowerCase()+".");
  if(c.week>=c.weeks){G.fat=Math.max(0,G.fat-18);c.ready=true;G.lg.unshift("Fight week is here. Final opponent briefing and gameplan are ready.");}
  sv();hub();
@@ -739,6 +739,26 @@ function olHome(){
 function olIntro(){olNewIntro()}
 intro=olNewIntro;
 try{if(G){olStoryInit();hub()}else olNewIntro()}catch(e){console.error("Story expansion error",e)}
+</script>
+
+
+<script id="ol-story-fixes">
+const OL_OLD_CAMPSCREEN=olCampScreen;
+function olCampScreen(){
+ if(!G.camp.ready)return OL_OLD_CAMPSCREEN();
+ const c=G.camp,o=c.opponent;
+ return olWelcome("Fight week","The work is done. Now perform.","Your six-week preparation is complete. Review your opponent, confirm your tactical approach and enter the arena.",o.n)+
+ olPanel("Final checks",'<div class="ol-line"><span>Opponent</span><b>'+o.n+'</b></div><div class="ol-line"><span>Camp fatigue</span><b>'+Math.round(G.fat)+'%</b></div><div class="ol-line"><span>Venue</span><b>'+c.location+'</b></div><div class="ol-line"><span>Agreed purse</span><b>'+(G.age<18?"Amateur expenses only":fm(c.purse))+'</b></div><p class="ol-sub">Your gameplan can still be adjusted between rounds once the fight begins.</p><button class="ol-primary" style="width:100%;margin-top:12px" onclick="olStartFight()">Walk to the cage →</button>');
+}
+const OL_OLD_FINISH_STORY=fin;
+fin=function(){
+ if(!F.storyFight)return OL_OLD_FINISH_STORY();
+ const amateur=F.amateur,oldCash=G.$;
+ OL_OLD_FINISH_STORY();
+ if(amateur){G.$=oldCash;G.fame=0;G.lg.unshift("Amateur competition: no professional purse or professional record change.");}
+ if(G.age>=18&&G.amateur.fights>=3&&G.tier==="amateur"){G.tier="regional";G.lg.unshift("You are now eligible for professional regional contracts.");}
+ sv();hub();
+};
 </script>
 
 </body></html>
