@@ -313,4 +313,187 @@ intro=olIntro;
 try{if(G){olEnsureWorld();hub()}else{olIntro()}}catch(e){console.error('Octagon Legacy redesign:',e)}
 </script>
 
+
+<style id="ol-nextgen-ui">
+:root{--ink:#eaf0f8;--muted:#8290a5;--panel:#101a29;--panel2:#142237;--line:rgba(159,181,211,.13);--hot:#ff5b43;--gold:#e5b66d;--mint:#66d6b0;--bg:#080e18}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:radial-gradient(900px 460px at 72% -8%,#1c3450 0%,transparent 65%),linear-gradient(145deg,#080e18,#0a1321 55%,#080e18);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.01em}
+#app{max-width:1240px;margin:0 auto;padding:22px 22px 44px}
+.ol-app{display:grid;grid-template-columns:218px minmax(0,1fr);gap:22px;min-height:calc(100vh - 60px);animation:olAppear .42s cubic-bezier(.2,.75,.2,1) both}
+@keyframes olAppear{from{opacity:0;transform:translateY(12px);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+.ol-side{position:sticky;top:18px;height:calc(100vh - 36px);display:flex;flex-direction:column;padding:16px 12px;border:1px solid var(--line);border-radius:23px;background:rgba(11,20,33,.82);backdrop-filter:blur(22px);box-shadow:0 24px 60px #0004}
+.ol-logo{display:flex;align-items:center;gap:10px;padding:7px 8px 22px}
+.ol-logo-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#ff7357,#b82d2b);font-size:19px;font-weight:1000;box-shadow:0 8px 24px #ff5b4338}
+.ol-logo b{display:block;font-size:12px;letter-spacing:.14em}.ol-logo small{color:var(--muted);font-size:9px;letter-spacing:.16em}
+.ol-nav-label{padding:13px 10px 7px;color:#65748a;font-size:9px;font-weight:900;letter-spacing:.19em;text-transform:uppercase}
+.ol-side nav{display:grid;gap:5px}
+.ol-side nav button{display:flex;align-items:center;gap:12px;text-align:left;min-height:47px;padding:10px 12px;border:1px solid transparent;background:transparent;color:#9eacc0;border-radius:13px;font-size:12px;font-weight:700;transition:.22s}
+.ol-side nav button span{width:19px;text-align:center;font-size:17px}
+.ol-side nav button.active{background:linear-gradient(100deg,#ff62451e,#ff624508);border-color:#ff74533d;color:#fff;box-shadow:inset 3px 0 #ff6548}
+.ol-side nav button:hover:not(.active){background:#ffffff09;color:#fff}
+.ol-side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:14px 7px 4px}
+.ol-mini-profile{display:flex;align-items:center;gap:10px}
+.ol-avatar{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:12px;background:linear-gradient(145deg,#344c6b,#1b2b40);font-weight:900}
+.ol-mini-profile b{display:block;font-size:11px;max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ol-mini-profile small{color:var(--muted);font-size:10px}
+.ol-main{min-width:0}
+.ol-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:1px 2px 18px}
+.ol-breadcrumb{font-size:10px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;font-weight:800}
+.ol-header-right{display:flex;align-items:center;gap:9px}
+.ol-date{padding:8px 11px;border:1px solid var(--line);border-radius:11px;color:#aab7c9;background:#ffffff06;font-size:10px}
+.ol-iconbtn{width:36px;height:36px;border:1px solid var(--line);border-radius:12px;background:#ffffff08;color:#dfe8f4}
+.ol-content{animation:olScreen .36s cubic-bezier(.2,.8,.2,1) both}
+@keyframes olScreen{from{opacity:0;transform:translateY(8px) translateX(3px)}to{opacity:1;transform:none}}
+.ol-welcome{position:relative;overflow:hidden;border:1px solid #ffffff17;border-radius:25px;padding:24px;background:linear-gradient(112deg,#172b43 0%,#17253a 52%,#3a2929 100%);box-shadow:0 22px 50px #0003}
+.ol-welcome:before,.ol-welcome:after{content:"";position:absolute;pointer-events:none;border:1px solid #ffffff14;border-radius:50%;width:260px;height:260px;right:-80px;top:-135px;box-shadow:0 0 0 25px #ffffff05,0 0 0 55px #ffffff04}
+.ol-welcome:after{width:160px;height:160px;right:20px;top:-90px;opacity:.6}
+.ol-eyebrow{color:#ffb09b;font-size:9px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}
+.ol-welcome h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.055em;line-height:1.02;margin:12px 0 7px;font-style:normal;font-weight:850;max-width:620px}
+.ol-welcome p{color:#b6c5d8;font-size:12px;max-width:520px;line-height:1.65}
+.ol-welcome .ol-tag{display:inline-flex;margin-top:13px;padding:6px 9px;border-radius:8px;background:#ffffff0d;border:1px solid #ffffff12;color:#e5d7c5;font-size:9px;font-weight:800;letter-spacing:.08em}
+.ol-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:13px 0}
+.ol-metric{padding:14px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#142338,#0e1928);min-width:0}
+.ol-metric small{display:block;color:#8191a8;font-size:9px;letter-spacing:.13em;text-transform:uppercase;font-weight:800}
+.ol-metric strong{display:block;font-size:clamp(17px,2.3vw,25px);letter-spacing:-.045em;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ol-metric em{display:block;color:#75869c;font-size:9px;font-style:normal;margin-top:2px}
+.ol-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(230px,.8fr);gap:12px}
+.ol-panel{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(18,30,47,.97),rgba(12,21,34,.97));padding:17px;box-shadow:0 14px 32px #0002;min-width:0}
+.ol-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+.ol-panel-head h2{margin:0;color:#e6edf6;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.ol-kicker{color:#8292a8;font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
+.ol-badge{display:inline-flex;align-items:center;padding:5px 8px;border:1px solid #ffffff14;border-radius:8px;background:#ffffff08;color:#b6c4d7;font-size:9px;font-weight:800}
+.ol-badge.hot{color:#ff9b87;background:#ff5b4315;border-color:#ff5b4330}
+.ol-badge.good{color:#78dfbb;background:#66d6b012;border-color:#66d6b02a}
+.ol-divider{height:1px;background:var(--line);margin:13px 0}
+.ol-progress{height:7px;border-radius:30px;background:#29384c;overflow:hidden;margin:6px 0 12px}
+.ol-progress i{display:block;height:100%;border-radius:30px;background:linear-gradient(90deg,#ff684c,#ffb16d);box-shadow:0 0 14px #ff674b55}
+.ol-progress.mint i{background:linear-gradient(90deg,#43b996,#8ae2bb);box-shadow:0 0 12px #43b99644}
+.ol-line{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#9cacc0;font-size:11px}
+.ol-line b{color:#e9eff8;font-size:11px}
+.ol-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ol-stat-tile{padding:11px;border-radius:13px;background:#ffffff06;border:1px solid #ffffff0b}
+.ol-stat-tile small{display:block;color:#8292a8;font-size:9px;text-transform:uppercase;letter-spacing:.12em}
+.ol-stat-tile b{font-size:17px;display:block;margin-top:4px}
+.ol-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ol-action{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;min-height:76px;padding:13px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#192a40,#111d2d);color:#e9eff8;font-size:11px;font-weight:800;transition:transform .2s,border-color .2s,background .2s}
+.ol-action:hover{transform:translateY(-2px);border-color:#ff76534d;background:#1b2d43}
+.ol-action small{font-size:9px;color:#8192a8;font-weight:500;line-height:1.4}
+button{font-family:inherit;cursor:pointer;transition:transform .18s,border-color .18s,filter .18s}
+button:active{transform:scale(.975)}
+button:disabled{opacity:.34;cursor:not-allowed;transform:none}
+button.p{background:linear-gradient(120deg,#ff7355,#d83d36)!important;color:#fff!important;border:1px solid #ff8c6e!important;box-shadow:0 8px 20px #e54b3c30}
+.ol-primary{border:0!important;border-radius:12px!important;padding:12px 15px!important;background:linear-gradient(120deg,#ff7355,#d83d36)!important;color:white!important;font-size:11px!important;font-weight:900!important}
+.ol-secondary{border:1px solid var(--line)!important;border-radius:12px!important;padding:11px 13px!important;background:#ffffff08!important;color:#dce6f2!important;font-size:10px!important}
+.ol-list{display:grid;gap:8px}
+.ol-list-item{padding:12px;border-radius:13px;border:1px solid var(--line);background:#ffffff04}
+.ol-list-item p{color:#a0aec1;font-size:10px;line-height:1.5;margin:5px 0}
+.ol-list-item .row{font-size:11px}
+.ol-list-item .m{font-size:9px}
+.ol-empty{padding:22px;text-align:center;color:#8392a7;font-size:11px}
+.ol-tabs{display:flex;gap:6px;overflow-x:auto;padding:3px 0 10px}
+.ol-tabs button{white-space:nowrap;border:1px solid var(--line);border-radius:10px;background:#ffffff05;color:#9cacbf;padding:8px 11px;font-size:10px;font-weight:800}
+.ol-tabs button.active{background:#ff62451b;color:#ffad98;border-color:#ff77534a}
+.ol-skill{display:grid;grid-template-columns:100px minmax(0,1fr) 30px;gap:10px;align-items:center;margin:10px 0;font-size:10px}
+.ol-skill b{text-align:right;color:#e7eef8}
+.ol-skill .ol-progress{margin:0;height:6px}
+.ol-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 10px}
+.ol-section-title h2{margin:0;color:#dbe5f1;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.ol-feed{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.ol-feed:last-child{border:0;padding-bottom:0}
+.ol-feed-icon{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:10px;background:#ffffff0b;color:#ffac94;font-size:13px}
+.ol-feed b{font-size:10px}.ol-feed p{color:#92a2b7;font-size:10px;line-height:1.45;margin:3px 0}
+.ol-input{width:100%;padding:12px;border-radius:12px;background:#0c1726;border:1px solid var(--line);color:#eff4fa;font:inherit;font-size:12px;margin:5px 0 12px}
+.ol-input:focus{outline:2px solid #ff765577}
+.ol-title{font-size:23px;letter-spacing:-.04em;font-weight:850;margin:2px 0 5px}
+.ol-sub{color:#8191a7;font-size:10px;line-height:1.6}
+.ol-fightbar{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;background:#ffffff06;padding:10px 12px;font-size:10px;color:#9cacbf}
+.ol-round{font-size:clamp(24px,5vw,38px);font-weight:900;letter-spacing:-.06em}
+.ol-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ol-choice button{border:1px solid var(--line);border-radius:13px;padding:12px;background:#ffffff06;color:#dce6f2;font-size:10px;font-weight:800}
+.ol-choice button.p{background:linear-gradient(120deg,#ff7355,#d83d36)!important}
+.ol-mobile-nav{display:none}
+.ol-footer{color:#64748a;text-align:center;font-size:9px;padding:20px 0 4px}
+.ol-card,.ol-hero,.ol-grid,.ol-stats,.ol-nav{all:unset}
+h1{font-style:normal;font-size:inherit}
+@media(max-width:820px){#app{padding:12px 12px 94px}.ol-app{display:block;min-height:0}.ol-side{display:none}.ol-header{padding:4px 2px 13px}.ol-layout{grid-template-columns:1fr}.ol-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ol-mobile-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;z-index:50;bottom:calc(8px + env(safe-area-inset-bottom));left:9px;right:9px;padding:7px;border:1px solid #ffffff1b;border-radius:18px;background:rgba(8,15,25,.91);backdrop-filter:blur(24px);box-shadow:0 12px 40px #0009;gap:3px}.ol-mobile-nav button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid transparent;border-radius:11px;background:transparent;color:#8595aa;padding:7px 1px;font-size:8px;font-weight:800}.ol-mobile-nav button span{font-size:16px}.ol-mobile-nav button.active{background:#ff65451d;border-color:#ff76533d;color:#ffb09b}.ol-welcome{padding:20px}.ol-panel{padding:14px}}
+@media(max-width:390px){#app{padding-left:9px;padding-right:9px}.ol-metric{padding:11px}.ol-metric strong{font-size:18px}.ol-action-grid{gap:7px}.ol-action{padding:11px;min-height:72px}.ol-mobile-nav{left:5px;right:5px}.ol-mobile-nav button{font-size:7px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<script id="ol-nextgen-render">
+const OL_SECTIONS=[['home','Overview','⌂'],['career','Career','◈'],['gym','Performance','✦'],['phone','Comms','▣'],['life','Lifestyle','♡'],['world','Division','◎']];
+function olTab(t){OL_TAB=t;hub()}
+function olMeter(label,val,tone=''){return '<div class="ol-line"><span>'+label+'</span><b>'+Math.round(val)+'%</b></div><div class="ol-progress '+tone+'"><i style="width:'+cl(val)+'%"></i></div>'}
+function olPanel(title,body,tag=''){return '<section class="ol-panel"><div class="ol-panel-head"><h2>'+title+'</h2>'+(tag?'<span class="ol-badge">'+tag+'</span>':'')+'</div>'+body+'</section>'}
+function olMetric(label,value,sub){return '<div class="ol-metric"><small>'+label+'</small><strong>'+value+'</strong><em>'+sub+'</em></div>'}
+function olWelcome(kicker,title,desc,tag){return '<div class="ol-welcome"><div class="ol-eyebrow">'+kicker+'</div><h1>'+title+'</h1><p>'+desc+'</p><span class="ol-tag">'+tag+'</span></div>'}
+function olHome(){
+ const x=G,unread=x.phone.filter(m=>!m.read).length;
+ const rank=x.rank===0?'WORLD CHAMPION':'RANKED #'+x.rank;
+ const skills=K.map(k=>'<div class="ol-skill"><span>'+KN[k]+'</span><div class="ol-progress mint"><i style="width:'+x.a[k]+'%"></i></div><b>'+Math.round(x.a[k])+'</b></div>').join('');
+ const activity=x.lg.slice(0,5).map((s,i)=>'<div class="ol-feed"><span class="ol-feed-icon">'+['◈','✦','◉','▣','◇'][i]+'</span><div><b>Career update</b><p>'+s+'</p></div></div>').join('')||'<div class="ol-empty">Your career updates will appear here.</div>';
+ return olWelcome('Athlete operations centre · day '+x.day,'The work never stops, '+x.n+'.','Your career is a full-time operation. Manage performance, reputation, finances and the decisions that shape your legacy.',rank)+
+ '<div class="ol-metrics">'+olMetric('Professional record',x.r.w+'–'+x.r.l,x.r.ko+' KO · '+x.r.sb+' SUB · '+x.r.dc+' DEC')+olMetric('Division status',x.rank===0?'CHAMPION':'#'+x.rank,x.ch+' championship wins')+olMetric('Available cash',fm(x.$),'Career finances')+olMetric('Public profile',x.fame+' PTS','Popularity index')+'</div>'+
+ '<div class="ol-layout">'+
+ olPanel('Performance status','<div class="ol-line"><span>Training fatigue</span><b>'+Math.round(x.fat)+'%</b></div><div class="ol-progress"><i style="width:'+x.fat+'%"></i></div>'+olMeter('Energy',x.life.energy,'mint')+olMeter('Mood',x.life.mood,'mint')+(x.inj?'<div class="ol-badge hot">Medical status · '+x.inj+' weeks recovery</div>':'<div class="ol-badge good">Medical status · Cleared to train</div>')+'<div class="ol-divider"></div><div class="ol-kicker">Athlete attributes</div>'+skills,'LIVE')+
+ olPanel('Daily operations','<div class="ol-action-grid"><button class="ol-action" onclick="olAction(\'rest\')">◌ Recovery day<small>Restore energy and lower fatigue</small></button><button class="ol-action" onclick="olAction(\'media\')">◉ Media appearance<small>Build recognition and public profile</small></button><button class="ol-action" onclick="olAction(\'network\')">◇ Industry networking<small>Build relationships around the sport</small></button><button class="ol-action" onclick="olTab(\'career\')">↗ Fight opportunities<small>Review available matchups</small></button></div><div class="ol-divider"></div><div class="ol-line"><span>Career calendar</span><b>Day '+x.day+' · Week '+(x.wk+1)+'</b></div><p class="ol-sub">'+(x.inj?'Recovery block recommended. Prioritise your medical clearance.':x.fat>65?'High fatigue detected. Recovery is recommended before hard training.':'You are available for training, media and personal activities.')+'</p>','TODAY')+
+ olPanel('Latest communications','<div class="ol-list">'+x.phone.slice(0,3).map(m=>'<div class="ol-list-item"><div class="row"><b>'+m.from+'</b><span class="m">DAY '+m.day+'</span></div><p>'+m.msg+'</p></div>').join('')+'</div><button class="ol-secondary" style="width:100%;margin-top:10px" onclick="olTab(\'phone\')">Open communications · '+unread+' unread</button>')+
+ olPanel('Career activity',activity,'RECENT')+'</div>';
+}
+function olCareerScreen(){
+ const x=G;
+ return olWelcome('Career management','Build the record. Earn the ranking.','Every matchup changes your trajectory. Evaluate opponents, manage your camp and choose when to take the next step.',x.rank===0?'CHAMPION STATUS':'RANK #'+x.rank)+
+ '<div class="ol-metrics">'+olMetric('Wins',x.r.w,'Professional victories')+olMetric('Losses',x.r.l,'Professional defeats')+olMetric('Finish rate',x.r.w?Math.round((x.r.ko+x.r.sb)/x.r.w*100)+'%':'—','Wins by KO or submission')+olMetric('Fight purse balance',fm(x.$),'Available finances')+'</div>'+
+ olPanel('Career objectives','<div class="ol-stat-grid"><div class="ol-stat-tile"><small>Current objective</small><b>'+(x.rank===0?'Defend the belt':x.rank<=5?'Secure a title shot':'Climb the rankings')+'</b></div><div class="ol-stat-tile"><small>Championship wins</small><b>'+x.ch+'</b></div></div><p class="ol-sub" style="margin-top:12px">Your career position is shaped by results, activity and the level of opposition you face.</p>')+
+ '<div class="ol-section-title"><h2>Available matchups</h2><span class="ol-badge">'+x.offers.length+' OFFERS</span></div>'+
+ '<div class="ol-list">'+x.offers.map((o,i)=>'<div class="ol-panel"><div class="ol-panel-head"><div><div class="ol-kicker">'+(o.rk?'DIVISION CONTENDER · #'+o.rk:'CHAMPIONSHIP OPPORTUNITY')+'</div><h2 style="font-size:16px;letter-spacing:-.02em;text-transform:none;margin-top:5px">'+o.n+'</h2></div><span class="ol-badge">'+o.rec[0]+'–'+o.rec[1]+'</span></div><p class="ol-sub">'+o.ar+' · '+WC[x.wc]+'</p><div class="ol-stat-grid">'+[['Striking',o.a.str],['Wrestling',o.a.wre],['Jiu-Jitsu',o.a.bjj],['Cardio',o.a.car]].map(([n,v])=>'<div class="ol-stat-tile"><small>'+n+'</small><b>'+Math.round(v)+'/99 · '+lab(v)+'</b></div>').join('')+'</div><button class="ol-primary" style="width:100%;margin-top:13px" '+(x.inj?'disabled':'')+' onclick="acc('+i+')">Accept bout · enter six-week camp</button></div>').join('')+'</div>';
+}
+function olPerformance(){
+ const x=G;
+ return olWelcome('High performance centre','Build your complete game.','A serious athlete manages skill development, conditioning, recovery and the people in their corner.','GYM · COACHING · RECOVERY')+
+ '<div class="ol-layout">'+olPanel('Athlete condition',olMeter('Fatigue',x.fat)+olMeter('Energy',x.life.energy,'mint')+'<div class="ol-line"><span>Injury recovery</span><b>'+x.inj+' weeks</b></div><div class="ol-divider"></div><div class="ol-line"><span>Gym level</span><b>'+x.U.gym+'/3</b></div><div class="ol-line"><span>Physio level</span><b>'+x.U.phy+'/3</b></div><div class="ol-line"><span>Coach level</span><b>'+x.U.coach+'/3</b></div>')+olPanel('Training team','<div class="ol-line"><span>Coach relationship</span><b>'+Math.round(x.rel.coach)+'/100</b></div><div class="ol-progress mint"><i style="width:'+x.rel.coach+'%"></i></div><div class="ol-line"><span>Training partners</span><b>'+Math.round(x.rel.team)+'/100</b></div><div class="ol-progress mint"><i style="width:'+x.rel.team+'%"></i></div><div class="ol-line"><span>Manager relationship</span><b>'+Math.round(x.rel.manager)+'/100</b></div><div class="ol-progress mint"><i style="width:'+x.rel.manager+'%"></i></div><p class="ol-sub">Strong relationships support a stable camp and a better career network.</p>')+'</div>'+
+ '<div class="ol-section-title"><h2>Training menu</h2><span class="ol-badge">ONE WEEK PER SESSION</span></div><div class="ol-action-grid">'+TR.map((t,i)=>'<button class="ol-action" '+(x.inj&&i<5?'disabled':'')+' onclick="tr('+i+')">'+['◈','⌁','◎','↗','✦','▤'][i]+' '+t[0]+'<small>Primary: '+KN[t[1]]+' · Secondary: '+KN[t[2]]+'</small></button>').join('')+'<button class="ol-action" onclick="rs()">◌ Rest and recover<small>Reduce fatigue and restore readiness</small></button><button class="ol-action" '+(x.inj<=0?'disabled':'')+' onclick="olAction(\'rehab\')">＋ Rehabilitation<small>Attend a recovery session</small></button><button class="ol-action" '+(x.inj?'disabled':'')+' onclick="olAction(\'spar\')">◎ Controlled sparring<small>Develop timing and team chemistry</small></button><button class="ol-action" onclick="olAction(\'film\')">▤ Film study<small>Review technique and tactical decisions</small></button></div>'+
+ '<div class="ol-section-title"><h2>Facility investment</h2></div><div class="ol-action-grid">'+[['gym','Gym facility'],['phy','Sports physio'],['coach','Coaching staff']].map(([k,n])=>'<button class="ol-action" '+(x.U[k]>=3?'disabled':'')+' onclick="up(\''+k+'\')">'+n+' · LEVEL '+x.U[k]+'<small>'+(x.U[k]>=3?'Maximum upgrade':fm(5000*Math.pow(5,x.U[k]))+' investment')+'</small></button>').join('')+'<button class="ol-action" '+(x.equipment&&x.equipment.kit?'disabled':'')+' onclick="olAction(\'equipment\')">Premium training kit<small>$650 · Preparation upgrade</small></button></div>';
+}
+function olComms(){
+ const x=G,unread=x.phone.filter(m=>!m.read).length;
+ return olWelcome('Fighter communications','Your name travels fast.','Messages from your team, management and the MMA media. Keep your relationships active and your public image consistent.',unread+' UNREAD MESSAGES')+
+ '<div class="ol-layout">'+olPanel('Inbox','<div class="ol-list">'+x.phone.slice(0,15).map((m,i)=>'<div class="ol-list-item"><div class="row"><b>'+m.from+'</b><span class="ol-badge">'+(m.read?'READ':'NEW')+'</span></div><p>'+m.msg+'</p><div class="row"><span class="m">DAY '+m.day+'</span><button class="ol-secondary" onclick="olRead('+i+')">'+(m.read?'Read':'Mark as read')+'</button></div></div>').join('')+'</div><button class="ol-secondary" style="width:100%;margin-top:10px" onclick="olAction(\'reply\')">Catch up on all messages</button>','DIRECT')+
+ olPanel('Social network','<div class="ol-list">'+x.posts.slice(0,10).map(p=>'<div class="ol-list-item"><div class="row"><b>'+p.who+'</b><span class="m">♥ '+p.likes+'</span></div><p>'+p.body+'</p></div>').join('')+'</div><button class="ol-primary" style="width:100%;margin-top:12px" onclick="olPostAction()">Publish a post</button>','PUBLIC')+'</div>';
+}
+function olLifestyle(){
+ const x=G;
+ return olWelcome('Beyond the octagon','Build a life outside fighting.','Manage your money, relationships and downtime. A career is more than the result on fight night.',x.life.home.toUpperCase())+
+ '<div class="ol-metrics">'+olMetric('Current balance',fm(x.$),'Available cash')+olMetric('Home',x.life.home,'Living situation')+olMetric('Transport',x.life.car,'Current vehicle')+olMetric('Mood',Math.round(x.life.mood)+'%','Personal wellbeing')+'</div>'+
+ '<div class="ol-layout">'+olPanel('Personal wellbeing',olMeter('Mood',x.life.mood,'mint')+olMeter('Energy',x.life.energy,'mint')+'<div class="ol-divider"></div><div class="ol-action-grid"><button class="ol-action" onclick="olAction(\'rest\')">Recovery day<small>Reset and recharge</small></button><button class="ol-action" onclick="olAction(\'friends\')">See friends<small>$35 · Strengthen relationships</small></button><button class="ol-action" onclick="olAction(\'meal\')">Go for a meal<small>$20 · Take time away</small></button><button class="ol-action" onclick="olAction(\'shopping\')">Buy clothes<small>$150 · Refresh your wardrobe</small></button></div>')+olPanel('Lifestyle portfolio','<div class="ol-list-item"><div class="row"><b>Used sports coupe</b><span class="ol-badge">$4,500</span></div><p>'+(x.life.car==='No car'?'A first car offers more independence.':'Current vehicle: '+x.life.car)+'</p><button class="ol-secondary" style="width:100%" onclick="olAction(\'car\')" '+(x.life.car!=='No car'?'disabled':'')+'>Purchase vehicle</button></div><div class="ol-list-item"><div class="row"><b>Private city apartment</b><span class="ol-badge">$12,000</span></div><p>'+(x.life.home==='Shared apartment'?'Upgrade your living situation.':'You already have your own apartment.')+'</p><button class="ol-secondary" style="width:100%" onclick="olAction(\'home\')" '+(x.life.home!=='Shared apartment'?'disabled':'')+'>Purchase apartment</button></div><div class="ol-divider"></div><button class="ol-secondary" style="width:100%" onclick="olAction(\'media\')">Book a podcast appearance</button><button class="ol-secondary" style="width:100%;margin-top:7px" onclick="olAction(\'sponsor\')">Approach a sponsor</button>')+'</div>'+
+ '<div class="ol-section-title"><h2>Recent personal events</h2></div>'+olPanel('Life log',x.events.slice(0,10).map(e=>'<div class="ol-feed"><span class="ol-feed-icon">◇</span><div><p>'+e+'</p></div></div>').join('')||'<div class="ol-empty">No recent events.</div>');
+}
+function olDivision(){
+ olEnsureWorld();
+ const rivals=G.rivals.slice().sort((a,b)=>a.rk-b.rk);
+ return olWelcome('Division intelligence','Know the names ahead of you.','Track the contenders, understand the competitive landscape and build your commercial profile.',WC[G.wc].toUpperCase())+
+ olPanel('Division rankings','<div class="ol-list">'+rivals.map(r=>'<div class="ol-list-item"><div class="row"><b>#'+r.rk+' · '+r.n+'</b><span class="ol-badge">'+r.rec[0]+'–'+r.rec[1]+'</span></div><p>'+r.ar+' · Current form: '+r.streak+' · Popularity heat: '+r.heat+'/100</p><div class="ol-progress"><i style="width:'+r.heat+'%"></i></div></div>').join('')+'</div>','CONTENDERS')+
+ '<div class="ol-section-title"><h2>Commercial management</h2></div>'+olPanel('Sponsorship portfolio','<div class="row"><b>'+(G.sponsorDeal?G.sponsorDeal.name:'No active sponsor')+'</b><span class="ol-badge '+(G.sponsorDeal?'good':'')+'">'+(G.sponsorDeal?'ACTIVE':'OPEN')+'</span></div>'+(G.sponsorDeal?'<p class="ol-sub">'+fm(G.sponsorDeal.weekly)+' weekly payment · Eight-week agreement.</p>':'<p class="ol-sub">Build at least 8 popularity to attract a sponsor. A deal includes a signing bonus and weekly payments.</p><button class="ol-primary" style="width:100%;margin-top:10px" onclick="olAction(\'sponsorOffer\')" '+(G.fame<8?'disabled':'')+'>Negotiate sponsor deal</button>'))+
+ olPanel('Industry relationships','<div class="ol-line"><span>Manager relationship</span><b>'+G.rel.manager+'/100</b></div><div class="ol-progress mint"><i style="width:'+G.rel.manager+'%"></i></div><button class="ol-secondary" style="width:100%" onclick="olAction(\'network\')">Attend networking event</button>');
+}
+function olIntro(){
+ $('app').innerHTML='<div class="ol-app"><aside class="ol-side"><div class="ol-logo"><div class="ol-logo-mark">O</div><div><b>OCTAGON LEGACY</b><small>CAREER SIMULATOR</small></div></div><div class="ol-nav-label">Fighter journey</div><div class="ol-sub">Create your athlete profile and begin your climb through professional MMA.</div></aside><main class="ol-main">'+olWelcome('The next generation of MMA career mode','Your journey. Your legacy.','Build a fighter from the ground up. Develop your style, manage your career and make every decision count.','CREATE YOUR FIGHTER')+'<section class="ol-panel" style="max-width:620px;margin-top:14px"><div class="ol-panel-head"><h2>Fighter registration</h2><span class="ol-badge">NEW PROFILE</span></div><label class="ol-kicker">Fighter name</label><input class="ol-input" id="nm" placeholder="Enter your fighter name" maxlength="24"><label class="ol-kicker">Weight division</label><select class="ol-input" id="wc">'+WC.map((w,i)=>'<option value="'+i+'">'+w+'</option>').join('')+'</select><label class="ol-kicker">Base fighting style</label><select class="ol-input" id="ar">'+Object.keys(AR).map(a=>'<option>'+a+'</option>').join('')+'</select><button class="ol-primary" style="width:100%" onclick="start()">Create fighter profile →</button>'+(ld()?'<button class="ol-secondary" style="width:100%;margin-top:8px" onclick="cont()">Continue existing career</button>':'')+'</section></main></div>';
+}
+function hub(){
+ if(!G){olIntro();return}
+ olInit();olEnsureWorld();
+ const views={home:olHome,career:olCareerScreen,gym:olPerformance,phone:olComms,life:olLifestyle,world:olDivision};
+ const active=views[OL_TAB]?OL_TAB:'home',x=G,view=views[active]();
+ const nav=OL_SECTIONS.map(([k,n,ic])=>'<button class="'+(active===k?'active':'')+'" onclick="olTab(\''+k+'\')"><span>'+ic+'</span>'+n+'</button>').join('');
+ $('app').innerHTML='<div class="ol-app"><aside class="ol-side"><div class="ol-logo"><div class="ol-logo-mark">O</div><div><b>OCTAGON LEGACY</b><small>ATHLETE OPERATIONS</small></div></div><div class="ol-nav-label">Main workspace</div><nav>'+nav+'</nav><div class="ol-side-bottom"><div class="ol-mini-profile"><div class="ol-avatar">'+(x.n||'F').slice(0,1).toUpperCase()+'</div><div><b>'+x.n+'</b><small>'+WC[x.wc]+' · '+(x.rank===0?'Champion':'#'+x.rank)+'</small></div></div></div></aside><main class="ol-main"><header class="ol-header"><div><div class="ol-breadcrumb">OCTAGON LEGACY / '+active.toUpperCase()+'</div><div class="ol-sub">Career week '+(x.wk+1)+' · Day '+x.day+'</div></div><div class="ol-header-right"><span class="ol-date">'+(x.inj?'● RECOVERY':x.fat>65?'● HIGH FATIGUE':'● AVAILABLE')+'</span><button class="ol-iconbtn" title="Save career" onclick="olSave()">✓</button></div></header><section class="ol-content">'+view+'</section><div class="ol-footer">OCTAGON LEGACY · ATHLETE OPERATIONS SYSTEM · AUTOSAVE ENABLED</div></main><nav class="ol-mobile-nav">'+OL_SECTIONS.map(([k,n,ic])=>'<button class="'+(active===k?'active':'')+'" onclick="olTab(\''+k+'\')"><span>'+ic+'</span>'+n+'</button>').join('')+'</nav></div>';
+}
+function fv(){
+ const P=F.p,O=F.o,e=F.end;
+ const fighter=(f,isPlayer)=>'<div class="ol-panel"><div class="ol-panel-head"><div><div class="ol-kicker">'+(isPlayer?'YOUR CORNER':'OPPONENT')+'</div><h2 style="font-size:16px;letter-spacing:-.02em;text-transform:none;margin-top:4px">'+f.n+'</h2></div><span class="ol-badge">'+(isPlayer?'PLAYER':'CPU')+'</span></div><div class="ol-line"><span>Stamina</span><b>'+Math.round(f.st)+'%</b></div><div class="ol-progress mint"><i style="width:'+f.st+'%"></i></div><div class="ol-line"><span>Damage</span><b>'+Math.round(f.dm)+'%</b></div><div class="ol-progress"><i style="width:'+cl(f.dm)+'%"></i></div><div class="ol-sub">'+f.kd+' knockdowns · '+f.td+' takedowns · '+f.sl+' strikes</div></div>';
+ $('app').innerHTML='<div class="ol-app" style="display:block;max-width:900px;margin:auto"><main class="ol-main"><header class="ol-header"><div><div class="ol-breadcrumb">OCTAGON LEGACY / FIGHT NIGHT</div><div class="ol-sub">'+(F.t?'CHAMPIONSHIP MAIN EVENT':'PROFESSIONAL BOUT')+'</div></div><span class="ol-badge hot">LIVE SIMULATION</span></header>'+olWelcome('Fight control centre','Fight night.','Read the situation, choose your approach and manage your output across every round.',F.rd+' / '+F.rds+' ROUNDS')+'<div class="ol-fightbar"><span>ROUND <b class="ol-round">'+F.rd+'</b> / '+F.rds+'</span><span>'+ (F.pos==='S'?'STANDING':F.top===P?'TOP POSITION':'BOTTOM POSITION')+'</span><span>'+WC[G.wc].toUpperCase()+'</span></div><div class="ol-layout" style="margin-top:12px">'+fighter(P,true)+fighter(O,false)+'</div>'+(!e?'<div class="ol-layout" style="margin-top:12px">'+olPanel('Corner instructions','<div class="ol-kicker">Select your approach</div><div class="ol-choice">'+['Strike','Counter','Wrestle','Submit'].map(a=>'<button class="'+(pl===a?'p':'')+'" onclick="pl=\''+a+'\';fv()">'+a+'</button>').join('')+'</div><div class="ol-divider"></div><div class="ol-kicker">Pace and risk</div><div class="ol-choice">'+['Safe','Normal','Fire'].map(a=>'<button class="'+(pc===a?'p':'')+'" onclick="pc=\''+a+'\';fv()">'+a+'</button>').join('')+'</div><p class="ol-sub" style="margin-top:12px">Strike pressures at range. Counter prioritises timing. Wrestle looks for takedowns. Submit hunts opportunities on the ground. Higher pace increases output and stamina cost.</p><button class="ol-primary" style="width:100%;margin-top:10px" onclick="go()">Execute round '+F.rd+' →</button>')+olPanel('Live commentary','<div class="ol-list" id="fl">'+F.lg.slice(-14).map(s=>'<div class="ol-feed"><span class="ol-feed-icon">◉</span><div><p>'+s+'</p></div></div>').join('')+'</div>','ROUND FEED')+'</div>':'<div class="ol-panel" style="margin-top:12px"><div class="ol-eyebrow">Official result</div><h2 style="font-size:24px;margin:8px 0">'+(e[0]?e[0].n+' wins':'The bout is a draw')+'</h2><p class="ol-sub">'+(e[1]||'Draw')+(e[2]?' · Round '+e[2]:'')+'</p><button class="ol-primary" style="width:100%;margin-top:12px" onclick="fin()">Continue career →</button></div>')+'</main></div>';
+ const l=$('fl');if(l)l.scrollTop=l.scrollHeight;
+}
+intro=olIntro;
+try{if(G){olEnsureWorld();hub()}else{olIntro()}}catch(e){console.error('UI render error',e)}
+</script>
+
 </body></html>
