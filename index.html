@@ -161,4 +161,156 @@ try {
   document.getElementById('app').innerHTML = '<div style="padding:20px;font-family:system-ui"><h1>Octagon Legacy</h1><p>Startup error:</p><pre style="white-space:pre-wrap"></pre><button onclick="location.reload()">Reload</button></div>';
   document.querySelector('#app pre').textContent = error.stack || error.message;
 }
-</script></body></html>
+</script>
+<style id="ol-redesign">
+:root{--bg:#070b12;--fg:#f3f6fc;--cd:#101827;--mu:#8d9bb0;--ac:#d9a441;--rd:#f06b70;--ok:#54c69a;--bd:#263449}
+body{background:radial-gradient(ellipse at 50% -18%,#26344d 0%,#0b1220 42%,#070b12 78%);color:var(--fg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+#app{max-width:720px;padding:18px 15px 36px}
+h1{font-size:clamp(25px,6vw,34px);letter-spacing:-1.2px;font-style:normal;line-height:1.1}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#c4cfdf;margin:20px 0 10px}
+.c,.ol-card{background:linear-gradient(145deg,rgba(21,32,49,.97),rgba(12,19,31,.97));border:1px solid rgba(148,166,193,.16);border-radius:18px;padding:15px;margin-bottom:11px;box-shadow:0 12px 28px rgba(0,0,0,.16)}
+button,select,input{background:#111d2e;color:var(--fg);border:1px solid #2b3b53;border-radius:12px;padding:11px 12px;transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
+button{font-weight:700;min-height:43px}
+button:active{transform:scale(.975)}
+button:hover{border-color:#c69b4a}
+button.p{background:linear-gradient(135deg,#e8bd65,#b77a22);border-color:#e8bd65;color:#17120a;box-shadow:0 7px 18px rgba(190,133,44,.18)}
+button:disabled{opacity:.35}
+input,select{width:100%;margin:4px 0 10px}
+.m{color:var(--mu)}
+.b{height:8px;background:#25344a;border-radius:20px;margin:5px 0 9px}
+.b i{border-radius:20px;background:linear-gradient(90deg,#4ac79a,#a4df9c)}
+.b.r i{background:linear-gradient(90deg,#e7a34c,#ee6572)}
+.ol-shell{animation:olEnter .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes olEnter{from{opacity:0;transform:translateY(9px) scale(.994);filter:blur(2px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.ol-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.ol-brand{font-size:11px;letter-spacing:.2em;color:#dcb45e;font-weight:900}
+.ol-top small{color:var(--mu);font-size:11px}
+.ol-hero{position:relative;overflow:hidden;padding:20px;border-radius:22px;background:linear-gradient(120deg,#263b59,#14243a 60%,#5b3c1b);border:1px solid rgba(231,190,111,.26);margin-bottom:12px}
+.ol-hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(255,255,255,.09);border-radius:50%;right:-70px;top:-70px;box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 48px rgba(255,255,255,.02)}
+.ol-kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#e8c77e;font-weight:900}
+.ol-hero h1{margin:8px 0 5px;max-width:80%}
+.ol-hero p{color:#c5d1e0;font-size:13px;max-width:85%}
+.ol-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 13px}
+.ol-stat{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);padding:11px;border-radius:14px;min-width:0}
+.ol-stat b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ol-stat span{display:block;color:#9eacc0;font-size:10px;text-transform:uppercase;letter-spacing:.08em;margin-top:3px}
+.ol-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;position:sticky;top:6px;z-index:5;padding:6px;background:rgba(8,13,22,.88);backdrop-filter:blur(16px);border:1px solid rgba(148,166,193,.15);border-radius:16px;margin:12px 0 16px}
+.ol-nav button{min-width:0;padding:9px 2px;font-size:10px;min-height:42px;border-radius:11px;background:transparent;border-color:transparent;color:#9ba9bd}
+.ol-nav button.active{background:linear-gradient(135deg,#e8bd65,#b77a22);color:#17120a;border-color:#e8bd65}
+.ol-view{animation:olEnter .28s ease both}
+.ol-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ol-statline{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px}
+.ol-action{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;min-height:68px}
+.ol-action small{color:#9eacc0;font-weight:500;font-size:11px}
+.ol-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 0 9px}
+.ol-section-head h2{margin:0}
+.ol-pill{display:inline-flex;padding:4px 8px;border-radius:99px;background:#23334a;color:#c6d4e7;font-size:10px;font-weight:800}
+.ol-feed{border-top:1px solid rgba(148,166,193,.14);padding:10px 0}
+.ol-feed:first-child{border-top:0}
+.ol-muted{font-size:12px;color:var(--mu)}
+.ol-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ol-progress{height:6px;border-radius:20px;background:#26364b;overflow:hidden;margin:6px 0 11px}
+.ol-progress i{display:block;height:100%;background:linear-gradient(90deg,#d9a441,#f1d38b);border-radius:20px}
+.ol-empty{padding:20px;text-align:center;color:var(--mu)}
+.ol-footer{font-size:10px;color:#6f7e93;text-align:center;padding:14px}
+@media(max-width:390px){#app{padding:12px 10px 28px}.ol-nav{gap:2px}.ol-nav button{font-size:9px}.ol-stat{padding:9px}.ol-stat b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<script id="ol-feature-redesign">
+const OL_OLD_DAY=olDay;
+function olEnsureWorld(){
+  olInit();
+  if(!G.rivals)G.rivals=Array.from({length:7},(_,i)=>{const f=opp(i+1);return {...f,heat:ri(18,75),streak:ri(1,4)}});
+  if(!G.sponsorDeal)G.sponsorDeal=null;
+  if(!G.equipment)G.equipment={gloves:false,boots:false,kit:false};
+  if(!G.weeklyBills)G.weeklyBills=0;
+  if(!G.careerMilestones)G.careerMilestones=[];
+}
+function olDay(label,fee=0){
+  OL_OLD_DAY(label,fee);
+  olEnsureWorld();
+  if(G.day%7===0){
+    const bills=(G.life.home==='Private city apartment'?90:0)+(G.life.car!=='No car'?35:0);
+    if(bills){G.$-=bills;G.weeklyBills+=bills;G.lg.unshift('Lifestyle expenses: '+fm(bills)+' in weekly rent and transport costs.')}
+    if(G.sponsorDeal){G.$+=G.sponsorDeal.weekly;G.lg.unshift('Sponsor payment received: '+fm(G.sponsorDeal.weekly)+'.');olMsg('Your manager','Your sponsor payment of '+fm(G.sponsorDeal.weekly)+' has arrived. Keep your commitments up.')}
+    G.rivals.forEach(r=>{if(R()<.28){r.heat=cl(r.heat+ri(-8,10),5,100);r.streak=Math.max(0,r.streak+(R()<.5?-1:1))}});
+  }
+  olSave();
+}
+function olAction(kind){
+  olEnsureWorld();
+  if(kind==='rehab'){
+    if(G.inj<=0){alert('You are not currently injured.');return}
+    olDay('You attended a supervised rehabilitation session.');
+    G.inj=Math.max(0,G.inj-2);G.fat=Math.max(0,G.fat-4);G.life.energy=cl(G.life.energy+5);
+    G.lg.unshift('Rehabilitation helped reduce your time out.');
+    olSave();hub();return;
+  }
+  if(kind==='network'){
+    olDay('You attended a local MMA networking event.');
+    G.fame+=2;G.rel.manager=cl(G.rel.manager+5);G.rel.coach=cl(G.rel.coach+1);
+    olPost('MMA Weekly','Good to connect with people across the sport. Plenty of work ahead.',ri(20,110));
+    olMsg('Your manager','Networking is starting to pay off. Keep building genuine relationships around the sport.');
+    olSave();hub();return;
+  }
+  if(kind==='equipment'){
+    if(G.equipment.kit){alert('You already own the premium training kit.');return}
+    if(G.$<650){alert('You need $650 for the training kit.');return}
+    G.$-=650;G.equipment.kit=true;G.a.car=cl(G.a.car+1,20,99);G.a.iq=cl(G.a.iq+1,20,99);
+    olDay('You invested in a premium training kit.',0);G.lg.unshift('New training kit: small improvements to preparation and recovery.');
+    olSave();hub();return;
+  }
+  if(kind==='sponsorOffer'){
+    if(G.sponsorDeal){alert('You already have an active sponsor contract.');return}
+    if(G.fame<8){alert('You need at least 8 popularity to attract a sponsor.');return}
+    const names=['Apex Athletic','Northstar Nutrition','Cornerstone Sportswear'];
+    const name=pk(names),weekly=250+Math.min(500,G.fame*12);
+    G.sponsorDeal={name,weekly,remaining:8};
+    G.$+=500;olDay('You signed an eight-week deal with '+name+'.');
+    olMsg('Your manager','We have signed '+name+' for eight weeks. You received a '+fm(500)+' signing bonus and will receive '+fm(weekly)+' weekly. Stay professional.');
+    olSave();hub();return;
+  }
+  const old=OL_OLD_ACTION(kind);
+  return old;
+}
+const OL_OLD_ACTION=window.olAction;
+function olTab(t){OL_TAB=t;hub()}
+function olIntro(){
+ $('app').innerHTML='<div class="ol-shell"><div class="ol-top"><span class="ol-brand">OCTAGON LEGACY</span><small>THE FIGHTER JOURNEY</small></div><div class="ol-hero"><div class="ol-kicker">Your career starts here</div><h1>Earn your place.</h1><p>Build a name, find your team, make the right calls and work your way to the top of the sport.</p></div><div class="ol-card"><label class="m">Fighter name</label><input id="nm" placeholder="Enter your fighter name" maxlength="24"><label class="m">Weight class</label><select id="wc">'+WC.map((w,i)=>'<option value="'+i+'">'+w+'</option>').join('')+'</select><label class="m">Fighting background</label><select id="ar">'+Object.keys(AR).map(a=>'<option>'+a+'</option>').join('')+'</select><button class="p" style="width:100%" onclick="start()">Create fighter</button>'+(ld()?'<button style="width:100%;margin-top:8px" onclick="cont()">Continue career</button>':'')+'</div><div class="ol-footer">Train smart · Fight smart · Build a legacy</div></div>';
+}
+function olDashView(){
+ const x=G,unread=x.phone.filter(m=>!m.read).length;
+ return '<div class="ol-hero"><div class="ol-kicker">Fighter dashboard · Day '+x.day+'</div><h1>'+x.n+'</h1><p>'+WC[x.wc]+' · '+x.ar+' · Age '+x.age+' · '+(x.rank===0?'Reigning champion':'Rank #'+x.rank)+'</p><div class="ol-stats"><div class="ol-stat"><b>'+x.r.w+'-'+x.r.l+'</b><span>Record</span></div><div class="ol-stat"><b>'+fm(x.$)+'</b><span>Balance</span></div><div class="ol-stat"><b>'+x.fame+'</b><span>Popularity</span></div></div></div>'+
+ '<div class="ol-card"><div class="ol-row"><b>Camp readiness</b><span class="ol-pill">'+(x.inj?'In recovery':x.fat>65?'Needs rest':'Available')+'</span></div><div class="ol-statline"><span>Fatigue</span><b>'+Math.round(x.fat)+'%</b></div><div class="b r"><i style="width:'+x.fat+'%"></i></div><div class="ol-statline"><span>Energy</span><b>'+Math.round(x.life.energy)+'%</b></div><div class="b"><i style="width:'+x.life.energy+'%"></i></div>'+(x.inj?'<p style="color:var(--rd)">Injury recovery: '+x.inj+' weeks remaining. Consider rehabilitation.</p>':'<p class="ol-muted">Manage your workload. Hard sessions build skills, but recovery keeps you available.</p>')+'</div>'+
+ '<div class="ol-section-head"><h2>Quick actions</h2><span class="ol-pill">Daily life</span></div><div class="ol-grid"><button class="ol-action" onclick="olAction(\'rest\')">Recovery day<small>Reduce fatigue and restore energy</small></button><button class="ol-action" onclick="olAction(\'media\')">Media appearance<small>Build your public profile</small></button><button class="ol-action" onclick="olAction(\'network\')">Networking event<small>Build useful MMA connections</small></button><button class="ol-action" onclick="olTab(\'career\')">Fight opportunities<small>Review your next opponents</small></button></div>'+
+ '<div class="ol-section-head"><h2>Latest messages</h2><span class="ol-pill">'+unread+' unread</span></div><div class="ol-card">'+x.phone.slice(0,3).map(m=>'<div class="ol-feed"><div class="ol-row"><b>'+m.from+'</b><span class="ol-muted">Day '+m.day+'</span></div><p>'+m.msg+'</p></div>').join('')+'<button style="width:100%" onclick="olTab(\'phone\')">Open inbox</button></div>'+
+ '<div class="ol-section-head"><h2>Career headlines</h2></div><div class="ol-card">'+x.lg.slice(0,4).map(s=>'<div class="ol-feed">'+s+'</div>').join('')+'</div>';
+}
+function olCareerView(){
+ const x=G;
+ return '<div class="ol-card"><div class="ol-kicker">Career record</div><h1>'+x.r.w+'–'+x.r.l+'</h1><div class="ol-stats"><div class="ol-stat"><b>'+x.r.ko+'</b><span>KO/TKO</span></div><div class="ol-stat"><b>'+x.r.sb+'</b><span>Submissions</span></div><div class="ol-stat"><b>'+x.r.dc+'</b><span>Decisions</span></div></div><div class="ol-statline"><span>Current position</span><b>'+(x.rank===0?'Champion':'#'+x.rank)+'</b></div><div class="ol-statline"><span>Championship wins</span><b>'+x.ch+'</b></div><div class="ol-statline"><span>Career earnings balance</span><b>'+fm(x.$)+'</b></div></div><div class="ol-section-head"><h2>Fight offers</h2><span class="ol-pill">'+x.offers.length+' available</span></div>'+x.offers.map((o,i)=>'<div class="ol-card"><div class="ol-row"><b>'+(o.rk?'#'+o.rk+' ':'TITLE CONTENDER · ')+o.n+'</b><span class="ol-pill">'+o.rec[0]+'-'+o.rec[1]+'</span></div><p class="ol-muted">'+o.ar+' · '+WC[x.wc]+'</p><div class="ol-grid"><div class="ol-muted">Striking <b>'+lab(o.a.str)+'</b></div><div class="ol-muted">Wrestling <b>'+lab(o.a.wre)+'</b></div><div class="ol-muted">Jiu-jitsu <b>'+lab(o.a.bjj)+'</b></div><div class="ol-muted">Cardio <b>'+lab(o.a.car)+'</b></div></div><button class="p" style="width:100%;margin-top:10px" '+(x.inj?'disabled':'')+' onclick="acc('+i+')">Accept · Begin 6-week camp</button></div>').join('')+
+ '<div class="ol-card"><b>Career objectives</b><p class="ol-muted">'+(x.rank===0?'Defend your championship and build a legacy.':x.rank<=5?'You are close to a title opportunity. Keep performing.':'Build your record, improve your skills and climb the rankings.')+'</p></div>';
+}
+function olTrainingView(){
+ const x=G;
+ return '<div class="ol-hero"><div class="ol-kicker">Performance centre</div><h1>Build your game.</h1><p>Choose a focus, manage fatigue and invest in the people and tools around you.</p></div><div class="ol-card"><div class="ol-statline"><b>Training load</b><span>'+Math.round(x.fat)+'% fatigue</span></div><div class="b r"><i style="width:'+x.fat+'%"></i></div><div class="ol-statline"><span>Gym level</span><b>'+x.U.gym+'/3</b></div><div class="ol-statline"><span>Physio level</span><b>'+x.U.phy+'/3</b></div><div class="ol-statline"><span>Coach level</span><b>'+x.U.coach+'/3</b></div></div><div class="ol-section-head"><h2>Training sessions</h2><span class="ol-pill">One week per session</span></div><div class="ol-grid">'+TR.map((t,i)=>'<button class="ol-action" '+(x.inj&&i<5?'disabled':'')+' onclick="tr('+i+')">'+t[0]+'<small>Primary: '+KN[t[1]]+' · Secondary: '+KN[t[2]]+'</small></button>').join('')+'<button class="ol-action" onclick="rs()">Rest and recover<small>Lower fatigue and recover</small></button><button class="ol-action" '+(x.inj<=0?'disabled':'')+' onclick="olAction(\'rehab\')">Rehabilitation<small>Reduce injury recovery time</small></button></div><div class="ol-section-head"><h2>Team development</h2></div><div class="ol-grid">'+[['gym','Gym'],['phy','Physio'],['coach','Coach']].map(([k,n])=>'<button class="ol-action" '+(x.U[k]>=3?'disabled':'')+' onclick="up(\''+k+'\')">'+n+' · Level '+x.U[k]+'<small>'+(x.U[k]>=3?'Maximum level':fm(5000*Math.pow(5,x.U[k]))+' upgrade')+'</small></button>').join('')+'<button class="ol-action" '+(x.equipment.kit?'disabled':'')+' onclick="olAction(\'equipment\')">Premium training kit<small>'+(x.equipment.kit?'Already owned':'$650 · Small training boost')+'</small></button></div><div class="ol-card"><b>Team chemistry</b><div class="ol-statline"><span>Coach relationship</span><b>'+Math.round(x.rel.coach)+'/100</b></div><div class="ol-progress"><i style="width:'+x.rel.coach+'%"></i></div><div class="ol-statline"><span>Training partners</span><b>'+Math.round(x.rel.team)+'/100</b></div><div class="ol-progress"><i style="width:'+x.rel.team+'%"></i></div><button style="width:100%" onclick="olAction(\'spar\')">Controlled sparring</button></div>';
+}
+function olWorldView(){
+ olEnsureWorld();
+ const rivals=G.rivals.slice().sort((a,b)=>a.rk-b.rk);
+ return '<div class="ol-hero"><div class="ol-kicker">The MMA landscape</div><h1>The division moves.</h1><p>Keep an eye on contenders, build your profile and create opportunities outside the cage.</p></div><div class="ol-section-head"><h2>Division contenders</h2><span class="ol-pill">Live standings</span></div><div class="ol-card">'+rivals.map(r=>'<div class="ol-feed"><div class="ol-row"><b>#'+r.rk+' · '+r.n+'</b><span class="ol-pill">'+r.rec[0]+'-'+r.rec[1]+'</span></div><div class="ol-row"><span class="ol-muted">'+r.ar+' · '+r.streak+' fight form</span><span class="ol-muted">Heat '+r.heat+'/100</span></div><div class="ol-progress"><i style="width:'+r.heat+'%"></i></div></div>').join('')+'</div><div class="ol-section-head"><h2>Commercial opportunities</h2></div><div class="ol-card"><div class="ol-row"><b>'+(G.sponsorDeal?G.sponsorDeal.name:'Potential sponsor deal')+'</b><span class="ol-pill">'+(G.sponsorDeal?'ACTIVE':'AVAILABLE')+'</span></div>'+(G.sponsorDeal?'<p class="ol-muted">'+fm(G.sponsorDeal.weekly)+' weekly · 8-week agreement</p>':'<p class="ol-muted">Build at least 8 popularity to attract a sponsor. A deal pays weekly and includes a signing bonus.</p><button class="p" style="width:100%" onclick="olAction(\'sponsorOffer\')" '+(G.fame<8?'disabled':'')+'>Approach sponsors</button>')+'</div><div class="ol-card"><b>Build your reputation</b><p class="ol-muted">Appear in media, stay active and develop relationships with your manager and team.</p><button style="width:100%" onclick="olAction(\'network\')">Attend MMA networking event</button></div>';
+}
+function hub(){
+ if(!G){olIntro();return}
+ olEnsureWorld();
+ const x=G,tabs=[['home','Home','⌂'],['career','Career','◈'],['gym','Training','✦'],['phone','Phone','▣'],['life','Life','♡'],['world','World','◎']];
+ const view=OL_TAB==='career'?olCareerView():OL_TAB==='gym'?olTrainingView():OL_TAB==='phone'?olPhone():OL_TAB==='life'?olLife():OL_TAB==='world'?olWorldView():olDashView();
+ $('app').innerHTML='<div class="ol-shell"><div class="ol-top"><span class="ol-brand">OCTAGON LEGACY</span><small>CAREER MODE · DAY '+x.day+'</small></div><div class="ol-nav">'+tabs.map(([k,n,ic])=>'<button class="'+(OL_TAB===k?'active':'')+'" onclick="olTab(\''+k+'\')">'+ic+'<br>'+n+(k==='phone'&&x.phone.some(m=>!m.read)?' •':'')+'</button>').join('')+'</div><main class="ol-view">'+view+'</main><div class="ol-footer">Autosave enabled · Your career, your legacy</div></div>';
+}
+start=function(){olStartOriginal();olEnsureWorld();OL_TAB='home';hub()};
+cont=function(){olContOriginal();if(G){olEnsureWorld();OL_TAB='home';hub()}};
+intro=olIntro;
+try{if(G){olEnsureWorld();hub()}else{olIntro()}}catch(e){console.error('Octagon Legacy redesign:',e)}
+</script>
+
+</body></html>
