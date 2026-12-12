@@ -761,4 +761,170 @@ fin=function(){
 };
 </script>
 
+
+<style id="ol-world-redesign">
+:root{--bg:#080e19;--panel:#121e30;--line:#2c405c;--ac:#668aff;--gold:#f2bc69}
+body{background:radial-gradient(ellipse at 10% -8%,#233b60 0,transparent 34%),var(--bg)}
+#app{max-width:1500px!important}
+.ol-app{min-height:100vh;grid-template-columns:230px minmax(0,1fr)!important;background:transparent}
+.ol-side{background:#0a1321!important;border-right:1px solid #293b55!important}
+.ol-main{min-width:0}
+.ol-header{background:#09111fee!important;backdrop-filter:blur(15px);border-bottom:1px solid #293b55!important}
+.ol-panel,.ol-card,.ol-metric{background:linear-gradient(145deg,#152238,#101a2a)!important;border:1px solid #2b405d!important;box-shadow:0 10px 30px #0002}
+.ol-primary{background:linear-gradient(135deg,#668aff,#4968dc)!important;box-shadow:0 8px 22px #4968dc35}
+.ol-section-title{margin-top:24px}
+.ol-transition{animation:olSlide .24s ease both}
+@keyframes olSlide{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@media(max-width:760px){.ol-app{display:block!important}.ol-side{display:none!important}.ol-content{padding:14px!important}.ol-mobile-nav{background:#0a1322ed!important;backdrop-filter:blur(15px);border-top:1px solid #2b405d!important}}
+</style>
+<script id="ol-promotion-operations">
+const OL_PROMOTIONS=[
+{id:"regional",name:"Regional Fight League",tier:1,format:"Independent matchmaking",purse: [500,1600],prestige:18},
+{id:"cage",name:"Cage Warriors",tier:2,format:"European prospect pathway",purse:[1800,5500],prestige:42},
+{id:"ksw",name:"KSW",tier:3,format:"Major European promotion",purse:[5000,16000],prestige:62},
+{id:"pfl",name:"PFL",tier:4,format:"League and tournament opportunities",purse:[8000,26000],prestige:76},
+{id:"one",name:"ONE Championship",tier:4,format:"International multi-discipline promotion",purse:[8000,26000],prestige:78},
+{id:"ufc",name:"UFC",tier:5,format:"Global roster and division rankings",purse:[12000,50000],prestige:100}
+];
+function olWorldInit(){
+ olStoryInit();
+ if(!G.promotionId)G.promotionId=G.age<18?"amateur":"regional";
+ if(!G.contract)G.contract=null;
+ if(!G.promotions)G.promotions={regional:{interest:30},cage:{interest:0},ksw:{interest:0},pfl:{interest:0},one:{interest:0},ufc:{interest:0}};
+ if(!G.divisions)G.divisions={};
+ if(!G.eventHistory)G.eventHistory=[];
+ if(!G.managerTerms)G.managerTerms={fee:.08,skill:35};
+ if(!G.medical)G.medical={cleared:true,notes:[]};
+ if(!G.activity)G.activity=0;
+ if(!G.matchmakerConfidence)G.matchmakerConfidence=G.promoterRep||10;
+ if(!G.lastOpponentQuality)G.lastOpponentQuality=0;
+}
+function olPromotion(){olWorldInit();return OL_PROMOTIONS.find(p=>p.id===G.promotionId)||OL_PROMOTIONS[0]}
+function olEligibility(p){
+ if(G.age<18||G.amateur.fights<3)return false;
+ if(p.id==="regional")return true;
+ if(p.id==="cage")return G.proWins>=4&&G.promoterRep>=20;
+ if(p.id==="ksw")return G.proWins>=7&&G.promoterRep>=35;
+ if(p.id==="pfl"||p.id==="one")return G.proWins>=9&&G.hype>=40&&G.followers>=5000;
+ if(p.id==="ufc")return G.proWins>=12&&G.hype>=50&&G.followers>=12000&&G.promoterRep>=45;
+ return false;
+}
+function olOfferOpponent(i){
+ olWorldInit();
+ let o=G.offers[i];if(!o)return;
+ let quality=(o.a.str+o.a.wre+o.a.bjj+o.a.car+o.a.iq)/5;
+ let rank=o.rk||0;
+ let demand=G.hype*.18+G.promoterRep*.25+G.manager.skill*.22+G.proWins*1.5;
+ let available=G.inj<60&&G.fat<90;
+ let purse=G.age<18?0:Math.max(500,Math.round((olPromotion().purse[0]+R()*(olPromotion().purse[1]-olPromotion().purse[0]))*(.75+demand/180)));
+ o.matchmaking={quality,rank,demand,available,purse};
+ return o;
+}
+function olPromotionInterest(){
+ olWorldInit();
+ return OL_PROMOTIONS.map(p=>({p,interest:G.promotions[p.id]?.interest||0,eligible:olEligibility(p)}));
+}
+function olCareerScreen(){
+ olWorldInit();
+ if(G.camp)return olCampScreen();
+ if(G.booking)return olBookingScreen();
+ const promo=olPromotion();
+ const interests=olPromotionInterest();
+ const offers=(G.offers||[]).map((o,i)=>{
+  const x=olOfferOpponent(i);if(!x)return "";
+  const q=x.matchmaking.quality;
+  return '<div class="ol-panel"><div class="ol-panel-head"><div><div class="ol-kicker">'+(G.age<18?"AMATEUR SHOW":promo.name.toUpperCase())+'</div><h2>'+o.n+'</h2></div><span class="ol-badge">'+(o.rk?"#"+o.rk:"UNRANKED")+'</span></div><p class="ol-sub">'+o.ar+' · '+o.rec.join("-")+' · Age '+(o.age||ri(21,34))+'</p><div class="ol-stat-grid">'+[["Striking",o.a.str],["Wrestling",o.a.wre],["Jiu-Jitsu",o.a.bjj],["Cardio",o.a.car]].map(([n,v])=>'<div class="ol-stat-tile"><small>'+n+'</small><b>'+Math.round(v)+'</b></div>').join("")+'</div><div class="ol-line"><span>Opponent quality estimate</span><b>'+Math.round(q)+'/100</b></div><div class="ol-line"><span>Audience interest</span><b>'+(o.hype||20)+'/100</b></div><div class="ol-line"><span>Proposed show / win</span><b>'+(G.age<18?"Amateur bout":fm(x.matchmaking.purse/2)+" / "+fm(x.matchmaking.purse/2))+'</b></div><p class="ol-sub">'+(o.reason||"A proposed matchup selected by the matchmakers.")+'</p><button class="ol-primary" style="width:100%;margin-top:10px" onclick="olReviewFight('+i+')">Open bout negotiation →</button></div>';
+ }).join("");
+ return olWelcome("MATCHMAKING · CONTRACTS · RECRUITMENT","Promotion career office","Your career is an ongoing negotiation between competitive merit, contract commitments, roster availability, audience interest and promotion priorities.",promo.name)+
+ '<div class="ol-metrics">'+olMetric("Promotion",promo.name,"Current competitive ecosystem")+olMetric("Contract",G.contract?G.contract.remaining+" bouts":"Independent",G.contract?G.contract.type:"No active agreement")+olMetric("Matchmaker confidence",G.matchmakerConfidence+"/100","Reliability and relationships")+olMetric("Manager leverage",G.manager.skill+"/100","Negotiation influence")+'</div>'+
+ olPanel("How your career moves",'<p class="ol-sub">A win does not automatically assign the next opponent or title shot. Matchmakers consider opponent quality, recent form, availability, injuries, roster needs, commercial interest and contract terms. You may decline a proposed matchup, but a signed contract still creates obligations.</p>')+
+ '<div class="ol-section-title"><h2>Current bout proposals</h2><span class="ol-badge">'+G.offers.length+' AVAILABLE</span></div><div class="ol-list">'+(offers||'<div class="ol-panel"><p class="ol-sub">No active offers. Advance your career calendar or request your manager to contact matchmakers.</p><button class="ol-primary" onclick="mkOff();hub()">Request new proposals</button></div>')+'</div>'+
+ olPanel("Promotion recruitment network",interests.map(x=>'<div class="ol-line"><span><b>'+x.p.name+'</b><small class="ol-sub"> · '+x.p.format+'</small></span><span class="ol-badge">'+(x.eligible?"ELIGIBLE":x.interest+"% INTEREST")+'</span></div><div class="ol-progress"><i style="width:'+Math.max(x.interest,x.eligible?100:0)+'%"></i></div>').join(""))+
+ olPanel("Your contract",G.contract?'<div class="ol-line"><span>Promotion</span><b>'+G.contract.name+'</b></div><div class="ol-line"><span>Bouts remaining</span><b>'+G.contract.remaining+'</b></div><div class="ol-line"><span>Show money</span><b>'+fm(G.contract.show)+'</b></div><div class="ol-line"><span>Win bonus</span><b>'+fm(G.contract.win)+'</b></div><p class="ol-sub">Your agreement may include exclusivity and multiple-bout obligations. Improved terms are most realistic when your current deal approaches expiry or your leverage changes.</p>':'<p class="ol-sub">You are not under a professional multi-fight agreement. Complete the amateur pathway, turn 18 and earn a regional contract.</p>');
+}
+function olReviewFight(i){
+ olWorldInit();const o=G.offers[i];if(!o)return;
+ const x=olOfferOpponent(i),purse=x.matchmaking.purse;
+ G.booking={opponent:o,index:i,estimatedPurse:purse};
+ hub();
+}
+function olBookingScreen(){
+ olWorldInit();const o=G.booking.opponent,p=G.booking.estimatedPurse||0;
+ return olWelcome("BOUT AGREEMENT · MANAGER NEGOTIATION","Negotiate the matchup","Review the sporting and commercial case. The promotion can accept, counter or reject your terms.",olPromotion().name)+
+ olPanel("Proposed contest",'<div class="ol-line"><span>Opponent</span><b>'+o.n+'</b></div><div class="ol-line"><span>Opponent record</span><b>'+o.rec.join("-")+'</b></div><div class="ol-line"><span>Opponent style</span><b>'+o.ar+'</b></div><div class="ol-line"><span>Opponent ranking</span><b>'+(o.rk?"#"+o.rk:"Unranked")+'</b></div><div class="ol-line"><span>Audience profile</span><b>'+((o.hype||15))+' hype</b></div>')+
+ olPanel("Contract negotiation",'<label class="ol-kicker">Requested total purse (£)</label><input class="ol-input" type="number" id="ol-purse" min="0" value="'+Math.max(0,p)+'"><label class="ol-kicker">Scheduling request</label><select class="ol-input" id="ol-date"><option value="0">Accept proposed date</option><option value="14">Request two weeks later</option><option value="-7">Request one week earlier</option><option value="28">Request four weeks later</option></select><label class="ol-kicker">Commercial terms</label><select class="ol-input" id="ol-terms"><option value="standard">Standard agreement</option><option value="showcase">Lower purse, request greater exposure</option><option value="main">Request main-card placement</option><option value="short">Short-notice replacement</option></select><button class="ol-primary" style="width:100%;margin-top:12px" onclick="olSubmitBooking()">Submit counter-offer →</button><button class="ol-secondary" style="width:100%;margin-top:8px" onclick="G.booking=null;hub()">Return to matchmaker offers</button>')+
+ olPanel("Negotiation advice",'<p class="ol-sub">A large purse request, short-notice date or main-card request can reduce the chance of agreement. Your manager skill, promoter confidence, hype and recent results improve your leverage.</p>');
+}
+function olSubmitBooking(){
+ olWorldInit();const b=G.booking,o=b.opponent,requested=cl(+$("ol-purse").value,0,2000000),term=$("ol-terms").value,date=G.day+28+(+$("ol-date").value);
+ const baseline=Math.max(1,b.estimatedPurse),ratio=requested/baseline;
+ let chance=cl(80+(G.manager.skill-35)*.3+(G.hype-30)*.12+(G.matchmakerConfidence-40)*.2-(ratio-1)*45+(term==="showcase"?9:term==="main"?-12:term==="short"?-8:0),5,97);
+ if(R()*100>chance){G.matchmakerConfidence=cl(G.matchmakerConfidence-2);G.promoterRep=cl(G.promoterRep-1);G.lg.unshift("The promotion rejected your counter-offer. Your manager is exploring other matchups.");G.booking=null;sv();hub();return}
+ const show=Math.round(requested*.5),win=requested-show;
+ G.booked={...o,date,show,win,term,card:term==="main"?"Main card request":"Preliminary card",promotion:olPromotion().name};
+ G.contract=G.contract||{name:olPromotion().name,remaining:3,show,win,type:"Exclusive multi-bout agreement"};
+ G.camp={weeks:6,week:0,focus:"Opponent analysis",intensity:"Balanced",sparring:"Technical",recovery:"Standard",ready:false,notes:[]};
+ G.booking=null;G.offers=[];G.lg.unshift("Bout agreement reached with "+o.n+". The promotion is coordinating event placement and regulatory availability.");
+ G.eventHistory.unshift({name:o.n,date,promotion:olPromotion().name,status:"Booked"});
+ sv();hub();
+}
+function olPromotionProgression(){
+ olWorldInit();
+ const ladder=[
+  {id:"regional",wins:3,rep:18,hype:0,followers:0,name:"Regional Fight League",purse:900},
+  {id:"cage",wins:6,rep:30,hype:20,followers:1000,name:"Cage Warriors",purse:2600},
+  {id:"ksw",wins:9,rep:42,hype:35,followers:4000,name:"KSW",purse:6500},
+  {id:"pfl",wins:12,rep:50,hype:50,followers:10000,name:"PFL",purse:10000},
+  {id:"one",wins:12,rep:50,hype:50,followers:10000,name:"ONE Championship",purse:10000},
+  {id:"ufc",wins:14,rep:58,hype:60,followers:18000,name:"UFC",purse:15000}
+ ];
+ const eligible=ladder.filter(x=>G.proWins>=x.wins&&G.promoterRep>=x.rep&&G.hype>=x.hype&&G.followers>=x.followers);
+ eligible.forEach(x=>{if((G.promotions[x.id]?.interest||0)<100)G.promotions[x.id].interest=cl((G.promotions[x.id]?.interest||0)+5,0,100)});
+ const next=ladder.find(x=>x.id!==G.promotionId&&G.proWins>=x.wins&&G.promoterRep>=x.rep&&G.hype>=x.hype&&G.followers>=x.followers);
+ if(next&&G.promotionId!==next.id){
+  G.promotions[next.id].interest=100;
+  if(!G.lg.some(s=>s.includes(next.name+" recruitment team"))){G.lg.unshift(next.name+" recruitment team have requested a meeting with your manager. A signing is not guaranteed.");}
+ }
+}
+function olAcceptRecruitment(id){
+ olWorldInit();const p=OL_PROMOTIONS.find(x=>x.id===id);
+ if(!p||!olEligibility(p)){alert("You do not yet meet this promotion's recruitment requirements.");return}
+ if(!confirm("Ask your manager to negotiate with "+p.name+"? This may affect your current contract."))return;
+ const chance=cl(35+G.hype*.25+G.promoterRep*.3+G.manager.skill*.35,10,95);
+ if(R()*100>chance){G.promotions[id].interest=cl(G.promotions[id].interest-10);G.lg.unshift(p.name+" have decided to keep monitoring you rather than make an offer.");}
+ else{G.promotionId=id;G.promotion=p.name;G.contract={name:p.name,remaining:3,show:p.purse[0],win:p.purse[0],type:"Exclusive three-bout agreement"};G.rank=0;G.champion=false;G.interim=false;G.lg.unshift("You signed a three-bout agreement with "+p.name+". Your career now enters a new competitive ecosystem.");}
+ sv();hub();
+}
+function olDivision(){
+ olWorldInit();const p=olPromotion();
+ const roster=Array.from({length:15},(_,i)=>({rank:i+1,name:["Alexander Vale","Rafael Costa","Dmitri Orlov","Malik Johnson","Kenji Sato","Tomas Reyes","Noah Bennett","Omar Haddad","Luca Moretti","Andre Silva","Caleb Price","Elias Nordin","Milan Kovac","Diego Santos","Ivan Petrov"][i],record:[ri(8,24),ri(1,8)],hype:ri(15,95)}));
+ if(G.rank>0)roster[G.rank-1]={rank:G.rank,name:G.n,record:[G.r.w,G.r.l],hype:G.hype};
+ const champ=G.champion?G.n:"Alexander Vale";
+ return olWelcome("RANKINGS · DIVISION MANAGEMENT","The division landscape","Promotions manage their own rosters, champions and contender pathways. A ranking is a sporting reference, not an automatic title-shot queue.",p.name)+
+ '<div class="ol-metrics">'+olMetric("Your standing",G.champion?"Champion":G.interim?"Interim champion":G.rank?"#"+G.rank:"Unranked","Competitive position")+olMetric("Champion",champ,"Undisputed title holder")+olMetric("Win streak",G.r.w+"–"+G.r.l,"Professional record")+olMetric("Recent activity",G.wk+" weeks","Career calendar")+'</div>'+
+ olPanel("Championship management",'<div class="ol-line"><span>Undisputed champion</span><b>'+champ+'</b></div><div class="ol-line"><span>Interim title</span><b>'+(G.interim?"Active":"Not currently active")+'</b></div><div class="ol-line"><span>Title contention</span><b>'+(G.rank&&G.rank<=5?"Leading contender":"Build a ranked record")+'</b></div><p class="ol-sub">Promotions can create interim titles when champions are unavailable, or vacant-title contests when a division has no champion. The promotion selects contenders after considering competitive and commercial factors.</p>')+
+ olPanel("Division rankings",'<table class="ol-table"><tr><th>RANK</th><th>FIGHTER</th><th>RECORD</th><th>HYPE</th></tr>'+roster.map(x=>'<tr><td><b>#'+x.rank+'</b></td><td>'+x.name+(x.name===G.n?" · YOU":"")+'</td><td>'+x.record.join("-")+'</td><td>'+x.hype+'</td></tr>').join("")+'</table>')+
+ olPanel("Other promotion ecosystems",OL_PROMOTIONS.map(x=>'<div class="ol-line"><span><b>'+x.name+'</b><small class="ol-sub"> · '+x.format+'</small></span><span class="ol-badge">'+(olEligibility(x)?"ELIGIBLE":(G.promotions[x.id]?.interest||0)+"% INTEREST")+'</span></div>'+(olEligibility(x)&&x.id!==G.promotionId?'<button class="ol-secondary" onclick="olAcceptRecruitment(\''+x.id+'\')">Ask manager to negotiate</button>':"")).join(""));
+}
+const OL_OLD_FINISH=fin;
+fin=function(){
+ if(F&&F.storyFight){OL_OLD_FINISH();olWorldInit();G.lastOpponentQuality=G.fightHistory?.[0]?.quality||0;G.matchmakerConfidence=cl(G.matchmakerConfidence+(G.r.w>0?3:-2));G.promotions.regional.interest=cl(G.promotions.regional.interest+(G.r.w>0?5:0));olPromotionProgression();sv();hub();return}
+ OL_OLD_FINISH();
+};
+const OL_OLD_CAMP_WEEK=olCompleteCampWeek;
+olCompleteCampWeek=function(){
+ OL_OLD_CAMP_WEEK();olWorldInit();
+ if(G.camp){G.camp.lastMedicalCheck=G.inj>65?"Review needed":"Cleared";if(G.camp.week>=G.camp.weeks){G.medical.cleared=G.inj<=65;G.lg.unshift(G.medical.cleared?"Medical pre-check completed.":"Medical team requested further assessment before fight week.");}}
+};
+const OL_OLD_ACTION_WORLD=olAction;
+olAction=function(kind){
+ olWorldInit();
+ if(kind==="network"){olDay("You met matchmakers and athlete-relations staff at a regional event.");G.matchmakerConfidence=cl(G.matchmakerConfidence+4);G.promoterRep=cl(G.promoterRep+3);G.manager.skill=cl(G.manager.skill+1);olSave();hub();return}
+ if(kind==="interview"){OL_OLD_ACTION_WORLD(kind);G.mediaRep=cl(G.mediaRep+2);G.hype=cl(G.hype+1);return}
+ OL_OLD_ACTION_WORLD(kind);
+};
+function olCareerStart(){olWorldInit();G.offers=[];mkOff();hub()}
+try{olWorldInit();if(G){olPromotionProgression();hub()}}catch(e){console.warn("Promotion operations initialisation:",e)}
+</script>
+
 </body></html>
