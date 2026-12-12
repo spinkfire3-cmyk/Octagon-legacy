@@ -496,4 +496,249 @@ intro=olIntro;
 try{if(G){olEnsureWorld();hub()}else{olIntro()}}catch(e){console.error('UI render error',e)}
 </script>
 
+
+<style>
+.ol-story{border:1px solid #e7ad6540;background:linear-gradient(125deg,#302317,#18263a 72%);border-radius:18px;padding:16px;margin:12px 0}
+.ol-chapter{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#f2bc79;font-weight:900}
+.ol-story h2{font-size:19px;margin:7px 0}.ol-story p{font-size:11px;color:#bdc9d8;line-height:1.6}
+.ol-story-grid,.ol-plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+.ol-story-grid div,.ol-plan-option{background:#ffffff0b;border:1px solid #ffffff12;border-radius:11px;padding:9px}
+.ol-story-grid small,.ol-plan-option label{display:block;color:#a0aec0;font-size:8px;text-transform:uppercase;letter-spacing:.12em}
+.ol-story-grid b{font-size:13px}.ol-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ol-plan-option select{width:100%;margin-top:6px;background:#0c1726;color:#edf3fa;border:1px solid var(--line);border-radius:9px;padding:9px;font-size:10px}
+.ol-timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:12px 0}
+.ol-week{border:1px solid var(--line);border-radius:10px;padding:8px 3px;text-align:center;background:#ffffff05;color:#8292a8;font-size:9px}
+.ol-week.active{border-color:#ff7955;background:#ff6c491c;color:#ffb39b}.ol-week.done{border-color:#64cfa94a;background:#64cfa912;color:#7ce0bb}
+@media(max-width:600px){.ol-story-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ol-plan-grid{grid-template-columns:1fr}}
+</style>
+<script id="ol-career-story-system">
+const OL_OLD_FIN=fin,OL_OLD_RND=rnd,OL_OLD_ACTION=olAction;
+const OL_STYLEBOOK={
+"Boxing pressure":{ar:"Striker",desc:"Combination boxing, body work, pocket pressure and layered boxing defence.",mods:{str:7,spd:4,iq:2,wre:-3,bjj:-3}},
+"Muay Thai":{ar:"Striker",desc:"Teep kicks, knees, elbows, clinch control and balanced kick-punch attacks.",mods:{str:5,pwr:5,chn:2,wre:-2}},
+"Dutch kickboxing":{ar:"Striker",desc:"Combination-heavy kickboxing, hard low kicks and boxing entries.",mods:{str:5,pwr:4,car:2,spd:2}},
+"Karate point fighter":{ar:"Striker",desc:"Bladed stance, distance traps, explosive entries and fast exits.",mods:{spd:8,iq:4,str:1,wre:-3}},
+"Taekwondo kicker":{ar:"Striker",desc:"Dynamic kicking, stance switches, long-range attacks and timing.",mods:{spd:7,pwr:3,iq:3,wre:-4}},
+"Freestyle wrestler":{ar:"Wrestler",desc:"Explosive entries, chain takedowns, mat returns and top pressure.",mods:{wre:9,car:3,pwr:3,bjj:-2}},
+"Greco-Roman wrestler":{ar:"Wrestler",desc:"Upper-body ties, trips, body locks and clinch dominance.",mods:{wre:8,pwr:5,chn:2,spd:-1}},
+"Sambo":{ar:"Grappler",desc:"Throws, leg attacks, top control and transitions between wrestling and submissions.",mods:{wre:6,bjj:6,pwr:2,iq:2}},
+"BJJ guard specialist":{ar:"Grappler",desc:"Guard retention, sweeps, back takes, positional patience and submission chains.",mods:{bjj:10,iq:5,wre:1,str:-3}},
+"No-gi submission grappler":{ar:"Grappler",desc:"Scrambles, front-headlock attacks, leg entanglements and submission transitions.",mods:{bjj:9,iq:4,spd:2,wre:2}},
+"Judo":{ar:"Wrestler",desc:"Grip fighting, off-balancing, trips, foot sweeps and explosive throws.",mods:{wre:7,pwr:3,iq:4,spd:1}},
+"MMA all-rounder":{ar:"Balanced",desc:"A mixed foundation built around transitions, adaptability and fewer obvious gaps.",mods:{str:3,wre:3,bjj:3,car:3,iq:3}}
+};
+const OL_CHAPTERS=[
+["THE FIRST ROUND","A small gym. Borrowed gloves. A coach who sees potential. At 17, you are an unknown amateur trying to earn a place on a local card.","Amateur circuit","Complete three amateur bouts and build your fundamentals."],
+["A NAME ON THE POSTER","Local matchmakers begin to recognise your name. A good performance brings better opponents; a poor one sends you back to the gym.","Regional scene","Build a record, followers and a reputation for reliable performances."],
+["THE FIRST CONTRACT","At 18, your manager can approach small professional promotions. Choose opponents, negotiate terms and prove you belong.","Professional debut","Compare purses, opponent styles, travel and contract clauses."],
+["THE REGIONAL CHAMPION","A regional belt changes how promoters see you. Bigger purses arrive, but so do tougher opponents and longer camps.","Regional title picture","Defend your position and become a credible signing target."],
+["THE BIG LEAGUES","A major promotion offers a new stage. Rankings, media obligations and sponsor expectations become part of the job.","Major promotion","Perform under pressure and turn attention into opportunities."],
+["THE UFC CALL","The biggest stage is no longer a fantasy. Your body, record, fanbase and negotiation history all shape the offer.","UFC opportunity","Earn the call. Then prove you belong."]
+];
+function olStoryInit(){
+ olInit();
+ if(!G.amateur)G.amateur={w:0,l:0,fights:0};
+ if(!G.tier)G.tier=G.age<=17?"amateur":"regional";
+ if(G.proWins==null)G.proWins=G.r.w||0;
+ if(G.followers==null)G.followers=Math.max(45,(G.fame||0)*120);
+ if(G.hype==null)G.hype=Math.min(100,Math.round((G.fame||0)*1.5));
+ if(G.promoterRep==null)G.promoterRep=12;
+ if(!G.style)G.style="MMA all-rounder";
+ if(!G.storyFlags)G.storyFlags=[];
+ if(!G.fightHistory)G.fightHistory=[];
+ if(!G.camp)G.camp=null;
+ if(!G.booking)G.booking=null;
+}
+function olStage(){
+ olStoryInit();
+ if(G.age<18||G.amateur.fights<3)return 0;
+ if(G.proWins<3)return 1;
+ if(G.proWins<7)return 2;
+ if(G.proWins<12)return 3;
+ if(G.proWins<16)return 4;
+ return 5;
+}
+function olStageLabel(){return ["Amateur circuit","Regional prospect","Regional professional","Regional title contender","Major promotion","UFC opportunity"][olStage()]}
+function olCount(n){return n>=1e6?(n/1e6).toFixed(1)+"M":n>=1000?(n/1000).toFixed(1)+"K":String(n)}
+function olStoryCard(){
+ const s=OL_CHAPTERS[olStage()],g=G,prog=olStage()===0?Math.min(100,g.amateur.fights/3*100):Math.min(100,g.proWins/(olStage()===1?3:olStage()===2?7:olStage()===3?12:16)*100);
+ return '<div class="ol-story"><div class="ol-chapter">Chapter '+(olStage()+1)+' · '+s[2]+'</div><h2>'+s[0]+'</h2><p>'+s[1]+'</p><p>'+s[3]+'</p><div class="ol-story-grid"><div><small>Age</small><b>'+g.age+'</b></div><div><small>Career tier</small><b>'+olStageLabel()+'</b></div><div><small>Progress</small><b>'+Math.round(prog)+'%</b></div></div><div class="ol-progress" style="margin-top:12px"><i style="width:'+prog+'%"></i></div></div>';
+}
+function olNewIntro(){
+ const styles=Object.keys(OL_STYLEBOOK);
+ $('app').innerHTML='<div class="ol-app" style="display:block;max-width:850px;margin:auto"><main class="ol-main">'+olWelcome("A six-chapter fighter journey","From unknown amateur to world champion.","Start at 17 on the amateur circuit. Build a following, earn a manager’s trust, negotiate your first professional contract and fight your way towards the UFC. Every step is earned.","STORY CAREER · NEW SAVE")+'<section class="ol-panel" style="margin-top:14px"><div class="ol-panel-head"><h2>Fighter registration</h2><span class="ol-badge">AGE 17</span></div><label class="ol-kicker">Fighter name</label><input class="ol-input" id="nm" placeholder="Enter your fighter name" maxlength="24"><label class="ol-kicker">Weight division</label><select class="ol-input" id="wc">'+WC.map((w,i)=>'<option value="'+i+'">'+w+'</option>').join('')+'</select><label class="ol-kicker">Technical base style</label><select class="ol-input" id="style">'+styles.map(k=>'<option>'+k+'</option>').join('')+'</select><p class="ol-sub" id="style-desc">'+OL_STYLEBOOK[styles[0]].desc+'</p><div class="ol-divider"></div><p class="ol-sub">Starting situation: independent amateur · family home · $650 savings · local gym · 45 followers · no professional record.</p><button class="ol-primary" style="width:100%;margin-top:12px" onclick="olStartStory()">Begin Chapter 1 →</button>'+(ld()?'<button class="ol-secondary" style="width:100%;margin-top:8px" onclick="cont()">Continue existing career</button>':'')+'</section></main></div>';
+ $('style').onchange=()=>{$('style-desc').textContent=OL_STYLEBOOK[$('style').value].desc};
+}
+function olStartStory(){
+ const n=$("nm").value.trim()||"The Prospect",style=$("style").value,base=OL_STYLEBOOK[style],wc=+$("wc").value,a=mk(n,base.ar,34,wc).a;
+ Object.entries(base.mods).forEach(([k,v])=>a[k]=cl(a[k]+v,20,99));
+ G={n,ar:base.ar,style,wc,age:17,wk:0,a,fat:0,inj:0,$:650,fame:0,followers:45,hype:2,promoterRep:12,mediaRep:5,rank:50,ch:0,r:{w:0,l:0,ko:0,sb:0,dc:0,kl:0},amateur:{w:0,l:0,fights:0},proWins:0,tier:"amateur",U:{gym:0,phy:0,coach:0},lg:["Chapter 1: You are 17, unknown and starting on the amateur circuit."],foc:0,storyFlags:[],booking:null,camp:null,rel:{coach:50,team:45,manager:35,rival:0},life:{home:"Family home",car:"No car",mood:68,energy:80},events:[],phone:[],posts:[],fightHistory:[]};
+ olStoryInit();G.lg.unshift("Coach Miller has arranged your amateur debut at a local community sports hall.");mkOff();sv();OL_TAB="home";hub();
+}
+start=olStartStory;intro=olNewIntro;
+function mkOff(){
+ olStoryInit();const stage=olStage();
+ G.offers=Array.from({length:3},(_,i)=>{
+  const ranks=stage===0?[50,48,46]:stage===1?[40,35,30]:stage===2?[Math.max(25,G.rank),Math.max(20,G.rank-5),Math.max(15,G.rank-10)]:stage===3?[12,8,5]:stage===4?[20,14,9]:[12,7,3];
+  const f=opp(ranks[i]);f.rk=ranks[i];f.rec=[ri(0,5),ri(0,3)];f.hype=ri(5,70);f.followers=ri(30,15000);
+  f.promotion=stage===0?"Amateur open circuit":stage===1?"County regional show":stage===2?"Regional professional league":stage===3?"Regional championship":stage===4?"Major promotion":"UFC contender series";
+  f.purse=stage===0?0:stage===1?ri(150,450):stage===2?ri(600,1800):stage===3?ri(1800,4500):stage===4?ri(5000,18000):ri(18000,50000);
+  f.contract=stage>=4?"Exclusive bout agreement":"Single-bout agreement";return f;
+ });
+}
+function olReviewFight(i){olStoryInit();G.booking={opponent:G.offers[i],index:i};hub()}
+function olCareerScreen(){
+ olStoryInit();if(G.camp)return olCampScreen();if(G.booking)return olBookingScreen();
+ return olWelcome("Career office","Every fight is a negotiation.","Your manager brings opportunities. You decide which opponent, terms and risks make sense.",olStageLabel())+olStoryCard()+
+ '<div class="ol-metrics">'+olMetric("Hype",G.hype+"/100","Current momentum")+olMetric("Followers",olCount(G.followers),"Audience size")+olMetric("Promoter rep",G.promoterRep+"/100","Reliability")+olMetric("Pro wins",G.proWins,"Career progression")+'</div>'+
+ olPanel("Fighting identity","<b>"+G.style+"</b><p class='ol-sub'>"+OL_STYLEBOOK[G.style]?.desc+"</p>")+
+ '<div class="ol-section-title"><h2>Matchmaker offers</h2><span class="ol-badge">'+G.offers.length+' AVAILABLE</span></div><div class="ol-list">'+G.offers.map((o,i)=>'<div class="ol-panel"><div class="ol-panel-head"><div><div class="ol-kicker">'+o.promotion+'</div><h2 style="font-size:16px;text-transform:none">'+o.n+'</h2></div><span class="ol-badge">'+o.rec[0]+'–'+o.rec[1]+'</span></div><p class="ol-sub">'+o.ar+' · '+(o.rk?"#"+o.rk:"Unranked")+' · '+o.contract+'</p><div class="ol-stat-grid">'+[['Striking',o.a.str],['Wrestling',o.a.wre],['Jiu-Jitsu',o.a.bjj],['Cardio',o.a.car]].map(([n,v])=>'<div class="ol-stat-tile"><small>'+n+'</small><b>'+Math.round(v)+'/99</b></div>').join('')+'</div><div class="ol-divider"></div><div class="ol-line"><span>Opponent hype</span><b>'+o.hype+'/100</b></div><div class="ol-line"><span>Offer purse</span><b>'+(o.purse?fm(o.purse):"Amateur · expenses only")+'</b></div><button class="ol-primary" style="width:100%;margin-top:12px" onclick="olReviewFight('+i+')">Review bout terms →</button></div>').join("")+'</div>'+
+ olPanel("Next milestone",'<p class="ol-sub">'+(G.age<18?"Complete three amateur bouts. Professional contracts unlock at 18.":G.proWins<3?"Win three professional bouts to attract regional attention.":G.proWins<7?"Build towards regional title contention.":G.proWins<12?"Earn a major-promotion contract.":"Build the record, hype and audience for a UFC opportunity.")+'</p>');
+}
+function olBookingScreen(){
+ const o=G.booking.opponent;
+ return olWelcome("Matchmaker negotiation","Read the contract before you sign.","Compare the opponent, money, travel, notice and what this fight does for your career.",o.promotion)+
+ olPanel("Proposed matchup",'<div class="ol-line"><span>Opponent</span><b>'+o.n+' · '+o.rec.join("–")+'</b></div><div class="ol-line"><span>Style</span><b>'+o.ar+'</b></div><div class="ol-line"><span>Contract</span><b>'+o.contract+'</b></div><div class="ol-line"><span>Opponent hype</span><b>'+o.hype+'/100</b></div><div class="ol-line"><span>Opponent followers</span><b>'+olCount(o.followers)+'</b></div>')+
+ olPanel("Negotiation desk",'<label class="ol-kicker">Your purse request</label><input class="ol-input" type="range" min="'+Math.round(o.purse*.65)+'" max="'+Math.max(1,Math.round(o.purse*1.8))+'" value="'+o.purse+'" id="ask"><div class="ol-line"><span>Requested purse</span><b id="askval">'+(o.purse?fm(o.purse):"Expenses only")+'</b></div><label class="ol-kicker">Location</label><select class="ol-input" id="loc"><option>Local venue</option><option>Regional arena</option><option>Away venue</option></select><label class="ol-kicker">Contract terms</label><select class="ol-input" id="terms"><option value="standard">Standard · normal obligations</option><option value="short">Short notice · extra risk</option><option value="showcase">Showcase · lower purse, more exposure</option><option value="rematch">Rematch clause · future commitment</option></select><button class="ol-primary" style="width:100%" onclick="olSubmitBooking()">Submit counter-offer →</button><button class="ol-secondary" style="width:100%;margin-top:8px" onclick="G.booking=null;hub()">Back to offers</button>')+
+ olPanel("Matchmaking advice",'<p class="ol-sub">'+(o.a.str>G.a.str+8?"Opponent has a striking edge. Consider range management and grappling entries.":o.a.wre>G.a.wre+8?"Opponent has a wrestling edge. Defensive wrestling and cage work may be important.":"This looks competitive. Build a camp around your best skills and the opponent’s biggest threat.")+'</p>');
+}
+function olSubmitBooking(){
+ const b=G.booking,o=b.opponent,ask=+$("ask").value,terms=$("terms").value,loc=$("loc").value;
+ let accept=cl(78-(ask-o.purse)/Math.max(1,o.purse)*38+(G.rel.manager-50)*.2+G.hype/15+(G.promoterRep-30)*.2,8,96);
+ if(terms==="showcase")accept+=12;if(terms==="short")accept-=8;
+ if(R()*100>accept){G.lg.unshift("The promoter rejected your counter-offer. Your manager recommends reconsidering the terms.");G.booking=null;sv();hub();return}
+ const weeks=terms==="short"?4:6;
+ G.camp={opponent:o,weeks,week:0,purse:G.age<18?0:Math.round(ask*(terms==="showcase"?.8:1)),terms,location:loc,ready:false};
+ G.booking=null;G.lg.unshift("Bout agreement signed: "+G.n+" vs "+o.n+". A "+weeks+"-week camp begins.");olMsg("Your manager","The bout is signed. We have "+weeks+" weeks to prepare. Let’s build a smart camp.");sv();hub();
+}
+function olCampScreen(){
+ const c=G.camp,o=c.opponent,w=c.week;
+ return olWelcome("Fight camp · "+c.weeks+" weeks","Preparation is a strategy.","Manage training load, sparring, recovery and opponent-specific preparation week by week.",o.n)+
+ '<div class="ol-timeline">'+Array.from({length:c.weeks},(_,i)=>'<div class="ol-week '+(i<w?"done":i===w?"active":"")+'">W'+(i+1)+(i<w?" ✓":i===w?" · NOW":"")+'</div>').join("")+'</div>'+
+ '<div class="ol-metrics">'+olMetric("Camp week",(w+1)+"/"+c.weeks,"Weeks remaining: "+(c.weeks-w))+olMetric("Fatigue",Math.round(G.fat)+"%","Training load")+olMetric("Opponent",o.ar,"Style to prepare for")+olMetric("Agreed purse",G.age<18?"Expenses only":fm(c.purse),"Contract")+'</div>'+
+ olPanel("Opponent intelligence",'<div class="ol-line"><span>Striking</span><b>'+o.a.str+'</b></div>'+olMeter("Wrestling",o.a.wre)+olMeter("Jiu-Jitsu",o.a.bjj)+olMeter("Cardio",o.a.car)+olMeter("Fight IQ",o.a.iq)+'<p class="ol-sub">'+(o.a.str>o.a.wre+8?"Striking-first opponent. Expect range pressure.":o.a.wre>o.a.str+8?"Wrestling-first opponent. Expect clinch and takedown pressure.":"Balanced opponent. Prepare for phase changes.")+'</p>')+
+ olPanel("Build this week’s camp",'<div class="ol-plan-grid"><div class="ol-plan-option"><label>Primary focus</label><select id="campfocus"><option>Opponent weaknesses</option><option>Sharpen A-game</option><option>Defensive fundamentals</option><option>Cardio and pacing</option><option>Fight IQ and tactics</option></select></div><div class="ol-plan-option"><label>Training intensity</label><select id="campintensity"><option>Balanced</option><option>High volume</option><option>Technical light</option><option>Deload and recover</option></select></div><div class="ol-plan-option"><label>Sparring approach</label><select id="campspar"><option>Technical</option><option>Situational</option><option>Hard rounds</option><option>No sparring</option></select></div><div class="ol-plan-option"><label>Recovery priority</label><select id="camprecovery"><option>Standard</option><option>Extra recovery</option><option>Sports physio</option><option>Minimal recovery</option></select></div></div><button class="ol-primary" style="width:100%;margin-top:12px" onclick="olCompleteCampWeek()">Complete week '+(w+1)+' →</button>')+
+ olPanel("Camp management",'<p class="ol-sub">High-volume weeks improve preparation faster but increase fatigue and injury risk. Technical weeks develop timing. Extra recovery lowers fatigue but may slow skill gains.</p><div class="ol-line"><span>Coach relationship</span><b>'+G.rel.coach+'/100</b></div>');
+}
+function olCompleteCampWeek(){
+ const c=G.camp,o=c.opponent,focus=$("campfocus").value,intensity=$("campintensity").value,spar=$("campspar").value,recovery=$("camprecovery").value;
+ let target=focus==="Cardio and pacing"?"car":focus==="Fight IQ and tactics"?"iq":focus==="Defensive fundamentals"?(o.a.wre>o.a.str?"wre":"chn"):focus==="Sharpen A-game"?({ "Boxing pressure":"str","Muay Thai":"str","Dutch kickboxing":"str","Karate point fighter":"spd","Taekwondo kicker":"spd","Freestyle wrestler":"wre","Greco-Roman wrestler":"wre","Sambo":"wre","BJJ guard specialist":"bjj","No-gi submission grappler":"bjj","Judo":"wre"}[G.style]||"iq"):(o.a.str>o.a.wre?"wre":o.a.wre>o.a.str?"bjj":"iq");
+ let gain=(100-G.a[target])/55*(.7+R()*.6)*(intensity==="Technical light"?.8:1)*(intensity==="High volume"?1.25:1)*(1+G.U.gym*.12);
+ G.a[target]=cl(G.a[target]+gain,20,99);
+ let fatigue=intensity==="High volume"?17:intensity==="Technical light"?7:intensity==="Deload and recover"?-12:12;
+ if(spar==="Hard rounds")fatigue+=12;if(spar==="Situational")fatigue+=5;if(spar==="No sparring")fatigue-=4;
+ if(recovery==="Extra recovery")fatigue-=8;if(recovery==="Sports physio")fatigue-=10;if(recovery==="Minimal recovery")fatigue+=5;
+ G.fat=cl(G.fat+fatigue);if(spar==="Technical"||spar==="Situational")G.a.iq=cl(G.a.iq+.25,20,99);
+ if(recovery==="Sports physio"&&G.inj>0)G.inj=Math.max(0,G.inj-1);
+ G.rel.coach=cl(G.rel.coach+1);c.week++;c.last={focus,intensity,spar,recovery,target};
+ G.lg.unshift("Camp week "+c.week+": "+focus+", "+intensity.toLowerCase()+", "+spar.toLowerCase()+" sparring, "+recovery.toLowerCase()+".");
+ if(c.week>=c.weeks){G.fat=Math.max(0,G.fat-18);c.ready=true;G.lg.unshift("Fight week is here. Final opponent briefing and gameplan are ready.");}
+ sv();hub();
+}
+function olStartFight(){
+ const c=G.camp;if(!c||!c.ready)return;const o=c.opponent;G.camp=null;
+ fight({...o});F.storyFight=true;F.amateur=G.age<18;F.contractPurse=c.purse;F.contractTerms=c.terms;F.location=c.location;
+ F.plan={range:"Long range",striking:"Jab and move",grappling:"Defend takedowns",defense:"Footwork and exits",pace:"Measured",risk:"Calculated"};pl="Strike";pc="Normal";fv();
+}
+const OL_GAMEPLANS={
+ range:["Long range","Pocket boxing","Clinch range","Ground position"],
+ striking:["Jab and move","Combination boxing","Low kicks and body work","Counter striking","High-volume pressure","Kick-heavy attacks"],
+ grappling:["Defend takedowns","Chain wrestling","Top control","Ground-and-pound","Guard passing","Submission hunting","Scramble and stand"],
+ defense:["High guard","Footwork and exits","Head movement","Sprawl and underhooks","Positional safety","Active guard retention"],
+ pace:["Conserve energy","Measured","High output"],risk:["Low risk","Calculated","High risk"]
+};
+function olGameplanHTML(){
+ const p=F.plan||{},fields=["range","striking","grappling","defense","pace","risk"];
+ return '<div class="ol-plan-grid">'+fields.map(k=>'<div class="ol-plan-option"><label>'+k+'</label><select id="gp_'+k+'">'+OL_GAMEPLANS[k].map(v=>'<option '+(p[k]===v?"selected":"")+'>'+v+'</option>').join("")+'</select></div>').join("")+'</div><button class="ol-primary" style="width:100%;margin-top:10px" onclick="olSaveGameplan()">Save round gameplan</button>';
+}
+function olSaveGameplan(){
+ F.plan={};["range","striking","grappling","defense","pace","risk"].forEach(k=>F.plan[k]=$("gp_"+k).value);
+ pl=F.plan.grappling.includes("Submission")?"Submit":["Chain wrestling","Top control","Ground-and-pound","Guard passing","Scramble and stand"].includes(F.plan.grappling)?"Wrestle":F.plan.striking==="Counter striking"?"Counter":"Strike";
+ pc=F.plan.pace==="Conserve energy"?"Safe":F.plan.pace==="High output"?"Fire":"Normal";
+ alert("Gameplan saved for this round.");fv();
+}
+function rnd(pick,pace){
+ const p=F.plan||{},a=F.p.a,backup={...a};
+ const add=(k,v)=>a[k]=cl(a[k]+v,20,99);
+ if(p.range==="Long range")add("spd",4);if(p.range==="Pocket boxing"){add("str",4);add("pwr",2)}
+ if(p.range==="Clinch range")add("wre",3);if(p.range==="Ground position")add("bjj",3);
+ if(p.striking==="Jab and move")add("spd",4);if(p.striking==="Combination boxing")add("str",4);
+ if(p.striking==="Low kicks and body work")add("car",2);if(p.striking==="Counter striking")add("iq",4);
+ if(p.striking==="High-volume pressure"){add("str",3);add("car",-2)}if(p.striking==="Kick-heavy attacks")add("pwr",3);
+ if(p.grappling==="Defend takedowns")add("wre",5);if(p.grappling==="Chain wrestling")add("wre",5);
+ if(p.grappling==="Top control")add("bjj",3);if(p.grappling==="Ground-and-pound")add("pwr",3);
+ if(p.grappling==="Guard passing"||p.grappling==="Submission hunting")add("bjj",5);
+ if(p.grappling==="Scramble and stand")add("spd",3);
+ if(p.defense==="High guard")add("chn",4);if(p.defense==="Footwork and exits")add("spd",3);
+ if(p.defense==="Head movement")add("iq",3);if(p.defense==="Sprawl and underhooks")add("wre",4);
+ if(p.defense==="Positional safety"||p.defense==="Active guard retention")add("bjj",3);
+ OL_OLD_RND(pick,pace);Object.assign(a,backup);
+ if(p.pace==="Conserve energy")F.p.st=Math.min(100,F.p.st+4);
+ if(p.risk==="High risk"&&F.p.dm>0)F.p.dm+=1;
+}
+function fv(){
+ if(F&&F.storyFight&&!F.end){
+  OL_OLD_FV();
+  const app=$("app"),html=app.innerHTML,idx=html.indexOf('<button class="ol-primary"');
+  const box='<section class="ol-panel" style="margin:12px 0"><div class="ol-panel-head"><h2>Round '+F.rd+' tactical gameplan</h2><span class="ol-badge">CORNER STRATEGY</span></div>'+olGameplanHTML()+'</section>';
+  if(idx>=0)app.innerHTML=html.slice(0,idx)+box+html.slice(idx);
+  return;
+ }
+ OL_OLD_FV();
+}
+function fin(){
+ if(!F.storyFight)return OL_OLD_FIN();
+ const fightData=F,won=F.end&&F.end[0]===F.p,draw=!F.end||!F.end[0],amateur=F.amateur;
+ const oldRecord={...G.r},oldRank=G.rank;
+ OL_OLD_FIN();olStoryInit();
+ if(amateur){
+  G.r=oldRecord;G.rank=oldRank;G.amateur.fights++;
+  if(won)G.amateur.w++;else if(!draw)G.amateur.l++;
+  G.followers+=won?ri(40,160):ri(5,25);G.hype=cl(G.hype+(won?ri(2,6):1),0,100);
+  G.lg.unshift((won?"Amateur victory":"Amateur defeat")+" recorded. Your professional record is unchanged.");
+ }else{
+  if(won)G.proWins++;
+  G.hype=cl(G.hype+(won?ri(5,11)+(fightData.end[1].includes("KO")||fightData.end[1].includes("Submission")?4:0):ri(-3,1)),0,100);
+  G.followers+=won?ri(180,900)+Math.round(G.hype*8):ri(20,160);
+  G.promoterRep=cl(G.promoterRep+(won?ri(3,7):ri(-3,1)),0,100);
+  G.fightHistory.unshift({opponent:fightData.oo.n,result:won?"W":draw?"D":"L",hype:G.hype,followers:G.followers});
+ }
+ if(G.age>=18&&G.amateur.fights>=3&&G.tier==="amateur"){G.tier="regional";G.lg.unshift("CHAPTER 2 UNLOCKED: Amateur experience is complete. Your manager can now pursue professional regional bookings.");}
+ if(G.proWins>=3)G.tier="regional-pro";if(G.proWins>=7)G.tier="regional-title";if(G.proWins>=12)G.tier="major";
+ if(G.proWins>=16&&G.hype>=65&&G.followers>=25000)G.tier="ufc";
+ G.lg.unshift("Career momentum: Hype "+G.hype+"/100 · "+olCount(G.followers)+" followers.");
+ G.camp=null;G.booking=null;mkOff();sv();hub();
+}
+function olAction(kind){
+ olStoryInit();
+ if(kind==="media"){
+  olDay("You completed a media appearance and answered questions about your journey.");
+  G.hype=cl(G.hype+3,0,100);G.followers+=ri(80,500);G.mediaRep=cl(G.mediaRep+4,0,100);G.fame+=2;
+  olPost(G.n,"Putting the work in. Appreciate everyone following the journey.",ri(50,500));olSave();hub();return;
+ }
+ if(kind==="network"){olDay("You attended a local combat sports networking event.");G.promoterRep=cl(G.promoterRep+3,0,100);G.rel.manager=cl(G.rel.manager+4);G.followers+=ri(20,100);olSave();hub();return}
+ if(kind==="sponsorOffer"&&(G.followers<1000||G.hype<15)){alert("Sponsors require at least 1,000 followers and 15 hype.");return}
+ OL_OLD_ACTION(kind);
+}
+function hub(){
+ olStoryInit();if(!G){olNewIntro();return}
+ const views={home:olHome,career:olCareerScreen,gym:olPerformance,phone:olComms,life:olLifestyle,world:olDivision};
+ const active=views[OL_TAB]?OL_TAB:"home",x=G,view=views[active]();
+ const nav=OL_SECTIONS.map(([k,n,ic])=>'<button class="'+(active===k?"active":"")+'" onclick="olTab(\''+k+'\')"><span>'+ic+'</span>'+n+'</button>').join("");
+ $("app").innerHTML='<div class="ol-app"><aside class="ol-side"><div class="ol-logo"><div class="ol-logo-mark">O</div><div><b>OCTAGON LEGACY</b><small>ATHLETE OPERATIONS</small></div></div><div class="ol-nav-label">Main workspace</div><nav>'+nav+'</nav><div class="ol-side-bottom"><div class="ol-mini-profile"><div class="ol-avatar">'+x.n.slice(0,1).toUpperCase()+'</div><div><b>'+x.n+'</b><small>'+WC[x.wc]+' · '+(x.age<18?"AMATEUR":x.rank===0?"Champion":"#"+x.rank)+'</small></div></div></div></aside><main class="ol-main"><header class="ol-header"><div><div class="ol-breadcrumb">OCTAGON LEGACY / '+active.toUpperCase()+'</div><div class="ol-sub">Age '+x.age+' · '+olStageLabel()+' · Day '+x.day+'</div></div><div class="ol-header-right"><span class="ol-date">'+(x.inj?"● RECOVERY":x.fat>65?"● HIGH FATIGUE":"● AVAILABLE")+'</span><button class="ol-iconbtn" onclick="olSave()">✓</button></div></header><section class="ol-content">'+view+'</section><div class="ol-footer">OCTAGON LEGACY · THE FIGHTER JOURNEY · AUTOSAVE ENABLED</div></main><nav class="ol-mobile-nav">'+OL_SECTIONS.map(([k,n,ic])=>'<button class="'+(active===k?"active":"")+'" onclick="olTab(\''+k+'\')"><span>'+ic+'</span>'+n+'</button>').join("")+'</nav></div>';
+}
+function olHome(){
+ olStoryInit();const x=G;
+ return olWelcome("Fighter development programme","The first chapter starts at 17.","No rankings. No fame. Just a local gym, an amateur record to build and a long road ahead.",olStageLabel())+
+ '<div class="ol-metrics">'+olMetric("Hype",x.hype+"/100","Current momentum")+olMetric("Followers",olCount(x.followers),"Audience")+olMetric("Amateur record",x.amateur.w+"–"+x.amateur.l,x.amateur.fights+" bouts")+olMetric("Savings",fm(x.$),"Current balance")+'</div>'+olStoryCard()+
+ '<div class="ol-layout">'+olPanel("Fighter profile",'<div class="ol-line"><span>Age</span><b>'+x.age+'</b></div><div class="ol-line"><span>Style</span><b>'+x.style+'</b></div><div class="ol-line"><span>Professional record</span><b>'+x.r.w+'–'+x.r.l+'</b></div><div class="ol-line"><span>Promoter reputation</span><b>'+x.promoterRep+'/100</b></div>')+
+ olPanel("Audience & momentum",'<div class="ol-line"><span>Hype</span><b>'+x.hype+'/100</b></div><div class="ol-progress"><i style="width:'+x.hype+'%"></i></div><div class="ol-line"><span>Followers</span><b>'+olCount(x.followers)+'</b></div><p class="ol-sub">Hype is short-term momentum. Followers are your long-term audience. Both affect matchmaking, media attention and sponsor interest.</p>')+
+ olPanel("Today’s priorities",'<div class="ol-action-grid"><button class="ol-action" onclick="olTab(\'gym\')">✦ Train<small>Build technical foundations</small></button><button class="ol-action" onclick="olTab(\'career\')">◈ Career office<small>Review matchmaker offers</small></button><button class="ol-action" onclick="olAction(\'media\')">◉ Media day<small>Grow hype and followers</small></button><button class="ol-action" onclick="olAction(\'rest\')">◌ Recovery<small>Manage fatigue</small></button></div>')+
+ olPanel("Latest story events",x.lg.slice(0,5).map(s=>'<div class="ol-feed"><span class="ol-feed-icon">◇</span><div><p>'+s+'</p></div></div>').join(""))+'</div>';
+}
+function olIntro(){olNewIntro()}
+intro=olNewIntro;
+try{if(G){olStoryInit();hub()}else olNewIntro()}catch(e){console.error("Story expansion error",e)}
+</script>
+
 </body></html>
