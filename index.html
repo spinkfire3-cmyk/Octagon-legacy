@@ -927,4 +927,21 @@ function olCareerStart(){olWorldInit();G.offers=[];mkOff();hub()}
 try{olWorldInit();if(G){olPromotionProgression();hub()}}catch(e){console.warn("Promotion operations initialisation:",e)}
 </script>
 
+
+<script id="ol-promotion-path-fix">
+const OL_OLD_WORLD_INIT=olWorldInit;
+olWorldInit=function(){
+ OL_OLD_WORLD_INIT();
+ if(G.age>=18&&G.amateur.fights>=3&&G.promotionId==="amateur"){
+  G.promotionId="regional";G.promotion="Regional Fight League";
+  G.promotions.regional.interest=Math.max(20,G.promotions.regional.interest||0);
+  G.lg.unshift("Your amateur pathway is complete. Your manager can now negotiate a professional regional contract.");
+ }
+};
+olPromotion=function(){
+ olWorldInit();
+ return OL_PROMOTIONS.find(p=>p.id===G.promotionId)||{id:"amateur",name:"Independent Amateur Circuit",tier:0,format:"Amateur development",purse:[0,0],prestige:5};
+};
+try{olWorldInit();if(G)hub()}catch(e){console.warn(e)}
+</script>
 </body></html>
