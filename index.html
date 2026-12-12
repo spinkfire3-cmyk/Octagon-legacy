@@ -119,8 +119,8 @@ function olInit(){if(!G)return;G.day=G.day||1;G.cashlog=G.cashlog||[];G.phone=G.
 function olSave(){olInit();sv()}
 function olMsg(from,msg){G.phone.unshift({from,msg,day:G.day,read:false});G.phone=G.phone.slice(0,30)}
 function olPost(who,body,likes){G.posts.unshift({who,body,likes});G.posts=G.posts.slice(0,20)}
-function olDay(label,fee=0){G.day++;G.life.mood=cl(G.life.mood+ri(-2,3));G.life.energy=cl(G.life.energy+ri(-3,3));if(fee)G.$-=fee; if(G.day%7===0){G.wk++;G.fat=Math.max(0,G.fat-5);if(G.inj>0)G.inj--;} if(R()<.24){const e=pk([{from:'Marcus (training partner)',msg:'Good session today. We should get some extra rounds in this week.'},{from:'Your manager',msg:'There is some interest in you. Keep winning and stay active.'},{from:'MMA Weekly',msg:'The regional scene is heating up. Several prospects are looking for their next fight.'}]);olMsg(e.from,e.msg)}G.events.unshift('Day '+G.day+': '+label);G.events=G.events.slice(0,12);olSave()}
-function olAction(kind){olInit();if(kind==='rest'){olDay('You took a quiet recovery day.');G.fat=Math.max(0,G.fat-12);G.life.energy=cl(G.life.energy+12);G.life.mood=cl(G.life.mood+5)}
+function olDayOriginal(label,fee=0){G.day++;G.life.mood=cl(G.life.mood+ri(-2,3));G.life.energy=cl(G.life.energy+ri(-3,3));if(fee)G.$-=fee; if(G.day%7===0){G.wk++;G.fat=Math.max(0,G.fat-5);if(G.inj>0)G.inj--;} if(R()<.24){const e=pk([{from:'Marcus (training partner)',msg:'Good session today. We should get some extra rounds in this week.'},{from:'Your manager',msg:'There is some interest in you. Keep winning and stay active.'},{from:'MMA Weekly',msg:'The regional scene is heating up. Several prospects are looking for their next fight.'}]);olMsg(e.from,e.msg)}G.events.unshift('Day '+G.day+': '+label);G.events=G.events.slice(0,12);olSave()}
+function olActionOriginal(kind){olInit();if(kind==='rest'){olDay('You took a quiet recovery day.');G.fat=Math.max(0,G.fat-12);G.life.energy=cl(G.life.energy+12);G.life.mood=cl(G.life.mood+5)}
 if(kind==='friends'){if(G.$<35)return alert('You need $35 for this activity.');olDay('You spent time with friends.',35);G.life.mood=cl(G.life.mood+14);G.rel.team=cl(G.rel.team+2);}
 if(kind==='meal'){if(G.$<20)return alert('You need $20.');olDay('You went out for a meal.',20);G.life.mood=cl(G.life.mood+7);G.life.energy=cl(G.life.energy+5)}
 if(kind==='media'){olDay('You appeared on an MMA podcast.');G.fame+=2;olPost(G.n,'Great conversation today. Focused on the next chapter. #MMA',ri(20,180));G.rel.manager=cl(G.rel.manager+3)}
@@ -217,7 +217,7 @@ input,select{width:100%;margin:4px 0 10px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 <script id="ol-feature-redesign">
-const OL_OLD_DAY=olDay;
+const OL_OLD_DAY=olDayOriginal;
 function olEnsureWorld(){
   olInit();
   if(!G.rivals)G.rivals=Array.from({length:7},(_,i)=>{const f=opp(i+1);return {...f,heat:ri(18,75),streak:ri(1,4)}});
@@ -273,7 +273,7 @@ function olAction(kind){
   const old=OL_OLD_ACTION(kind);
   return old;
 }
-const OL_OLD_ACTION=window.olAction;
+const OL_OLD_ACTION=olActionOriginal;
 function olTab(t){OL_TAB=t;hub()}
 function olIntro(){
  $('app').innerHTML='<div class="ol-shell"><div class="ol-top"><span class="ol-brand">OCTAGON LEGACY</span><small>THE FIGHTER JOURNEY</small></div><div class="ol-hero"><div class="ol-kicker">Your career starts here</div><h1>Earn your place.</h1><p>Build a name, find your team, make the right calls and work your way to the top of the sport.</p></div><div class="ol-card"><label class="m">Fighter name</label><input id="nm" placeholder="Enter your fighter name" maxlength="24"><label class="m">Weight class</label><select id="wc">'+WC.map((w,i)=>'<option value="'+i+'">'+w+'</option>').join('')+'</select><label class="m">Fighting background</label><select id="ar">'+Object.keys(AR).map(a=>'<option>'+a+'</option>').join('')+'</select><button class="p" style="width:100%" onclick="start()">Create fighter</button>'+(ld()?'<button style="width:100%;margin-top:8px" onclick="cont()">Continue career</button>':'')+'</div><div class="ol-footer">Train smart · Fight smart · Build a legacy</div></div>';
