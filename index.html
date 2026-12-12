@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Octagon Legacy: MMA Career</title>
+<meta name="claude:search" content="A text-based MMA career simulator. Create a fighter, manage weekly training, fatigue and injuries, scout opponents, then fight round by round with game plans, knockouts, submissions and judges’ scorecards. Climb the rankings, win the title and retire into the Hall of Fame. Like UFC or Fight Night career mode. Saves automatically.">
+<style>
+:root{--bg:#e8edf2;--fg:#101826;--cd:#fff;--mu:#5a6678;--ac:#1d4ed8;--rd:#c62828;--ok:#15803d;--bd:#cfd7e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1019;--fg:#e7ecf4;--cd:#121b2a;--mu:#93a0b5;--ac:#3b6cf0;--rd:#e5484d;--ok:#34c27a;--bd:#223048}}
+:root[data-theme="dark"]{--bg:#0a1019;--fg:#e7ecf4;--cd:#121b2a;--mu:#93a0b5;--ac:#3b6cf0;--rd:#e5484d;--ok:#34c27a;--bd:#223048}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{max-width:560px;margin:0 auto;padding:12px}
+h1{font-size:26px;font-weight:900;font-style:italic;letter-spacing:-.5px;margin:6px 0 2px}
+h2{font-size:15px;font-weight:700;margin:16px 0 6px}
+p{margin:4px 0}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.g{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.g3{grid-template-columns:repeat(3,1fr)}.g button{width:100%}
+button,select,input{font:inherit;color:var(--fg);background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px 8px}
+button{cursor:pointer;font-weight:600}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button:disabled{opacity:.4}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.b{height:7px;background:var(--bd);border-radius:4px;overflow:hidden;margin:2px 0 5px}.b i{display:block;height:100%;background:var(--ok)}.b.r i{background:var(--rd)}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}.m{color:var(--mu);font-size:13px}
+.lg{font-size:13.5px;max-height:250px;overflow:auto}.lg p{margin:3px 0}
+</style></head><body><div id="app"></div><script>
+const $=s=>document.getElementById(s),R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),cl=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),pk=a=>a[ri(0,a.length-1)],fm=n=>'$'+Math.round(n).toLocaleString('en-US');
+const WC=['Flyweight','Bantamweight','Featherweight','Lightweight','Welterweight','Middleweight','Light Heavyweight','Heavyweight'],K=['str','wre','bjj','car','pwr','spd','chn','iq'],KN={str:'Striking',wre:'Wrestling',bjj:'Jiu-Jitsu',car:'Cardio',pwr:'Power',spd:'Speed',chn:'Chin',iq:'Fight IQ'};
+const AR={Striker:{str:12,spd:6,pwr:4,wre:-4,bjj:-6},Wrestler:{wre:14,car:6,pwr:4,str:-4,bjj:-2},Grappler:{bjj:14,wre:4,iq:6,str:-6,pwr:-2},Balanced:{str:4,wre:4,bjj:4,car:4}};
+const FN=['Marcus','Diego','Khalil','Ivan','Tomas','Jin','Andre','Rafael','Dmitri','Kenji','Luca','Samuel','Mateus','Omar','Viktor','Caleb'],LN=['Silva','Volkov','Okafor','Reyes','Tanaka','Brooks','Novak','Costa','Haddad','Kowalski','Mendez','Petrov','Lindgren','Ward','Santos','Duarte'];
+const TR=[['Striking','str','spd'],['Wrestling','wre','pwr'],['Jiu-Jitsu','bjj','iq'],['Cardio','car','chn'],['Strength','pwr','spd'],['Film study','iq','iq']];
+let G,F,pl='Strike',pc='Normal';
+const sv=()=>{try{G.lg=G.lg.slice(0,30);localStorage.setItem('olg',JSON.stringify(G))}catch(e){}},ld=()=>{try{return JSON.parse(localStorage.getItem('olg'))}catch(e){return null}};
+const mk=(n,ar,l,w)=>{const a={};K.forEach(k=>a[k]=cl(Math.round(l+ri(-6,6)+(AR[ar][k]||0)),20,99));a.pwr=cl(a.pwr+w*1.5-5,20,99);a.spd=cl(a.spd-w*1.2+4,20,99);a.car=cl(a.car-w*.8+3,20,99);return{n,ar,a}};
+const lab=v=>v>80?'elite':v>66?'strong':v>52?'solid':'raw';
+function opp(rk){const f=mk(pk(FN)+' '+pk(LN),pk(Object.keys(AR)),38+(50-rk)*.9+(rk?0:4),G.wc),t=Math.max(2,Math.round((51-rk)/3));f.rk=rk;f.rec=[ri(t,t+6),ri(0,1+(t>>2))];return f}
+function mkOff(){G.offers=G.rank==0?[0,0,0].map(()=>opp(ri(1,3))):G.rank==1?[opp(0)]:[0,0,0].map(()=>opp(Math.max(1,G.rank-ri(0,7))))}
+function intro(){$('app').innerHTML=`<h1>🥊 Octagon Legacy</h1><p class=m>Build a fighter, manage camps, fatigue and injuries, scout every opponent, set a game plan each round, and chase the belt before your body gives out.</p><div class=c><p class=m>Name</p><input id=nm style=width:100% placeholder="Your fighter"><p class=m>Weight class</p><select id=wc style=width:100%>${WC.map((w,i)=>`<option value=${i}>${w}</option>`).join('')}</select><p class=m>Background</p><select id=ar style=width:100%>${Object.keys(AR).map(a=>`<option>${a}</option>`).join('')}</select></div><button class=p style=width:100% onclick=start()>Start career</button>${ld()?'<button style="width:100%;margin-top:8px" onclick="cont()">Continue saved career</button>':''}`}
+function start(){const n=$('nm').value.trim()||'The Prospect',ar=$('ar').value,wc=+$('wc').value;G={n,ar,wc,age:21,wk:0,a:mk(n,ar,42,wc).a,fat:0,inj:0,$:3000,fame:0,rank:50,ch:0,r:{w:0,l:0,ko:0,sb:0,dc:0,kl:0},U:{gym:0,phy:0,coach:0},lg:['Your pro career begins on the regional circuit.'],foc:0};mkOff();sv();hub()}
+function cont(){G=ld();G?hub():intro()}
+function nw(){G=null;intro()}
+function tick(){if(G.inj>0)G.inj--;G.fat=Math.max(0,G.fat-3-G.U.phy*2);if(G.wk%52==0){G.age++;if(G.age>=31){const d=G.age>=35?3:1;['spd','car','chn','pwr'].forEach(k=>G.a[k]=Math.max(20,G.a[k]-ri(0,d)));G.lg.unshift('🎂 Age '+G.age+': the body is slowing down.')}}}
+function trn(i,camp){const t=TR[i],ag=G.age<27?1.1:G.age<32?.9:.6,fx=G.fat>70?.5:1;
+[[t[1],1],[t[2],.5]].forEach(([k,w],j)=>{if(j&&t[1]==t[2])return;const v=G.a[k];G.a[k]=Math.min(99,v+(100-v)/45*(.6+R()*.8)*w*ag*fx*(1+G.U.gym*.2+(k=='iq'?G.U.coach*.25:0))*(camp?1.15:1))});
+G.fat=Math.min(100,G.fat+(i==5?3:camp?14:11));G.wk++;tick();
+if(i<5&&R()<(.015+G.fat/2500)*(camp?1.3:1)*(1-G.U.phy*.12)){G.inj=Math.max(2,Math.round(ri(2,8)*(1-G.U.phy*.12)));G.lg.unshift('🩹 Training injury, out '+G.inj+' weeks.');return 1}}
+function tr(i){G.foc=i;trn(i,0);sv();hub()}
+function rs(){G.fat=Math.max(0,G.fat-35);G.wk++;tick();sv();hub()}
+function up(k){const c=5e3*Math.pow(5,G.U[k]);if(G.$<c||G.U[k]>=3)return;G.$-=c;G.U[k]++;G.lg.unshift('Upgraded '+k+' to level '+G.U[k]+'.');sv();hub()}
+function hub(){const x=G,rk=x.rank?'#'+x.rank+(x.rank>15?' regional':' major card'):'Champion';
+$('app').innerHTML=`<h1>🥊 ${x.n}</h1><div class=m>${WC[x.wc]}, ${x.ar}, age ${x.age}, year ${Math.floor(x.wk/52)+1} week ${x.wk%52+1}</div>
+<div class="c g g3" style=text-align:center;margin-top:8px><div><b>${x.r.w}-${x.r.l}</b><div class=m>${x.r.ko} KO ${x.r.sb} SUB ${x.r.dc} DEC</div></div><div><b>${rk}</b><div class=m>${x.ch} title wins</div></div><div><b>${fm(x.$)}</b><div class=m>Fame ${x.fame}</div></div></div>
+<div class=c>${K.map(k=>`<div class=row><span>${KN[k]}</span><b>${Math.round(x.a[k])}</b></div><div class=b><i style="width:${x.a[k]}%"></i></div>`).join('')}<div class=row><span class=m>Fatigue</span><span class=m>${Math.round(x.fat)}%</span></div><div class="b r"><i style="width:${x.fat}%"></i></div>${x.inj?`<div style=color:var(--rd)>🩹 Injured, ${x.inj} weeks to heal</div>`:''}</div>
+<h2>Train for one week</h2><div class=g>${TR.map((t,i)=>`<button ${x.inj&&i<5?'disabled':''} onclick=tr(${i})>${t[0]}</button>`).join('')}<button onclick=rs()>Rest and recover</button></div>
+<h2>Fight offers</h2><div class=row style=margin-bottom:6px><span class=m>Six-week camp focus</span><select id=cf onchange="G.foc=+this.value">${TR.map((t,i)=>`<option value=${i} ${i==x.foc?'selected':''}>${t[0]}</option>`).join('')}</select></div>
+${x.offers.map((o,i)=>`<div class=c><div class=row><b>${o.rk?'#'+o.rk+' ':'👑 Champion '}${o.n}</b><span class=m>${o.rec[0]}-${o.rec[1]}</span></div><div class=m>${o.ar}. Striking ${lab(o.a.str)}, wrestling ${lab(o.a.wre)}, jiu-jitsu ${lab(o.a.bjj)}, gas tank ${lab(o.a.car)}.</div><button class=p style=width:100%;margin-top:6px ${x.inj?'disabled':''} onclick=acc(${i})>Accept and start camp</button></div>`).join('')}
+<h2>Team upgrades</h2><div class="g g3">${[['gym','Gym'],['phy','Physio'],['coach','Coach']].map(([k,n])=>`<button ${x.U[k]>=3?'disabled':''} onclick="up('${k}')">${n} L${x.U[k]}<br><span class=m>${x.U[k]>=3?'Max':fm(5e3*Math.pow(5,x.U[k]))}</span></button>`).join('')}</div>
+<p class=m>Gym speeds gains, physio cuts injuries and recovery time, coach boosts Fight IQ gains.</p>
+<h2>News</h2><div class="c lg">${x.lg.slice(0,10).map(s=>`<p>${s}</p>`).join('')}</div>
+<button style=width:100%;margin-top:8px onclick=ret(this)>Retire</button>`}
+function acc(i){if(G.inj)return;const o=G.offers[i],fc=+$('cf').value;G.foc=fc;let bad=0;for(let w=0;w<6&&!bad;w++)bad=trn(fc,1);
+if(bad){G.lg.unshift('Camp ended early, you pulled out of the fight with '+o.n+'.');G.fame=Math.max(0,G.fame-2);mkOff();sv();return hub()}
+G.fat=Math.max(0,G.fat-30);G.lg.unshift('Camp complete. Fight week vs '+o.n+'.');fight(o)}
+function fight(o){const t=G.rank==0||o.rk==0,mf=(f,s)=>({n:f.n,a:f.a,ar:f.ar,st:s,dm:0,pt:0,kd:0,ct:0,td:0,sl:0});
+F={p:mf(G,100-G.fat/4),o:mf(o,100),oo:o,rd:1,rds:t?5:3,pos:'S',top:null,cards:[[0,0],[0,0],[0,0]],lg:[(t?'Title fight. ':'')+G.n+' vs '+o.n+' ('+o.ar+'), '+(t?5:3)+' rounds.'],end:null,t};fv()}
+const L=s=>F.lg.push(s),PV={Strike:[1.2,1.1,0],Counter:[.7,.8,.08],Wrestle:[.8,1,0],Submit:[.7,1,0]};
+const ef=(f,k)=>f.a[k]*(.55+.45*f.st/100),ofn=f=>ef(f,'str')*.6+ef(f,'spd')*.25+ef(f,'iq')*.15,dfn=f=>ef(f,'iq')*.4+ef(f,'spd')*.35+ef(f,'str')*.25;
+function ai(f){if(f.st<30&&R()<.5)return'Counter';const w={Striker:[55,25,10,10],Wrestler:[15,15,45,25],Grappler:[10,15,30,45],Balanced:[30,25,25,20]}[f.ar];let r=R()*100,i=0;while(i<3&&r>w[i])r-=w[i++];return['Strike','Counter','Wrestle','Submit'][i]}
+function sx(a,d,al,dp,q){if(R()>.8*PV[al][0]*q||R()>cl(.45+(ofn(a)-dfn(d))/120+PV[al][2],.1,.85))return;
+const dg=(2.2+ef(a,'pwr')/16+ri(0,3))*q*PV[dp][1];let kn=0;d.dm+=dg;a.pt+=dg/4;a.sl++;
+if(dg>=8.5&&R()<.3){d.kd++;kn=1;a.pt+=3;L(a.n+' drops '+d.n+' with a '+pk(['left hook','overhand right','head kick','counter cross'])+'!')}
+else if(dg>=7||R()<.3)L(a.n+' '+pk(['lands a clean 1-2','chops a leg kick','digs a body shot','snaps a jab','connects with an elbow','lands a spinning back kick'])+'.');
+if(dg>=7.5&&R()<.06){d.ct++;L(d.n+' is cut open!')}
+if(d.dm>30&&R()<cl((d.dm-30)/(d.a.chn*1.3)*.25*(dg/7)*(kn?1.8:1),0,.6)){F.end=[a,'KO/TKO',F.rd];L('💥 '+d.n+' is out! '+a.n+' wins by KO/TKO.')}}
+function tdn(a,d){a.st=Math.max(5,a.st-4);if(R()<cl(.4+(ef(a,'wre')-ef(d,'wre'))/150,.08,.8)){F.pos='G';F.top=a;a.pt+=2;a.td++;L(a.n+' '+pk(['blasts a double-leg','hits a hip toss','trips '+d.n+' to the mat','lands a single-leg'])+' for the takedown.')}else{d.pt+=.5;L(d.n+' stuffs the shot from '+a.n+'.')}}
+function gr(){const T=F.top,B=T==F.p?F.o:F.p,tk=T==F.p?'p':'o',bk=tk=='p'?'o':'p',q=F.pc[tk],it={Submit:'s',Strike:'g',Wrestle:'g',Counter:'c'}[F.pl[tk]];
+if(it=='s'){const sb=pk(['rear-naked choke','guillotine','armbar','triangle choke','kimura','D’Arce choke']);
+if(R()<cl(.16+(ef(T,'bjj')-ef(B,'bjj'))/170+B.dm/500,.03,.55)*(.8+.2*q)){F.end=[T,'Submission ('+sb+')',F.rd];L('🔒 '+B.n+' taps to a '+sb+'!')}else{T.pt+=1.5;L(T.n+' hunts a '+sb+', '+B.n+' defends.')}}
+else if(it=='g'){const dg=(2+ef(T,'pwr')/18+ri(0,3))*q;B.dm+=dg;T.pt+=dg/4+1;T.sl++;L(T.n+' lands ground and pound.');
+if(B.dm>40&&R()<cl((B.dm-30)/(B.a.chn*1.6)*.25,0,.5)){F.end=[T,'TKO (ground and pound)',F.rd];L('🛑 The referee stops it!')}}
+else{T.pt+=1;T.st=Math.min(100,T.st+3);L(T.n+' grinds out top control.')}
+if(!F.end&&F.pl[bk]=='Submit'&&R()<cl(.07+(ef(B,'bjj')-ef(T,'bjj'))/250,.02,.3)){F.end=[B,'Submission (triangle from guard)',F.rd];L('🔒 '+T.n+' is caught from the bottom and taps!')}
+if(!F.end&&R()<cl(.22+(ef(B,'wre')+ef(B,'bjj')-ef(T,'wre')-ef(T,'bjj'))/300,.08,.6)){F.pos='S';L(B.n+' scrambles back to the feet.')}}
+function rnd(pl,pc){const P=F.p,O=F.o,op=ai(O),pm={Safe:.8,Normal:1,Fire:1.25}[pc],oc=O.st<35?.8:pk([.9,1,1,1.15]);
+F.pl={p:pl,o:op};F.pc={p:pm,o:oc};P.pt=O.pt=0;L('Round '+F.rd+'. You: '+pl+'. '+O.n+': '+op+'.');
+for(let i=0;i<7&&!F.end;i++){
+if(F.pos=='S'){const a=(pl=='Wrestle'||pl=='Submit')&&R()<.55,b=(op=='Wrestle'||op=='Submit')&&R()<.55;
+if(a&&(!b||R()<.5))tdn(P,O);else if(b)tdn(O,P);else{sx(P,O,pl,op,pm);if(!F.end)sx(O,P,op,pl,oc)}}
+else gr();
+[[P,pm,pl],[O,oc,op]].forEach(([f,c,p])=>f.st=Math.max(5,f.st-3.8*c*(1.2-f.a.car/150)*(.6+.4*PV[p][0])))}
+if(F.end)return;
+const d=P.pt-O.pt;for(let j=0;j<3;j++){const x=d+(R()-.5)*5,w=x>=0,m=Math.abs(x)>=11?8:9;F.cards[j][0]+=w?10:m;F.cards[j][1]+=w?m:10}
+L('Scorecards (you vs opponent): '+F.cards.map(c=>c[0]+'-'+c[1]).join(', '));
+for(const f of[P,O])if(f.ct>=2&&R()<.3){F.end=[f==P?O:P,'TKO (doctor stoppage)',F.rd];L('🩺 The doctor waves it off.');return}
+if(F.rd>=F.rds){const s=F.cards.map(c=>Math.sign(c[0]-c[1])),w=s.filter(x=>x>0).length,l=s.filter(x=>x<0).length;F.end=[w>l?P:l>w?O:null,w==l?'Draw':w==3||l==3?'Unanimous Decision':w&&l?'Split Decision':'Majority Decision']}
+else{F.rd++;F.pos='S';[P,O].forEach(f=>{f.st=Math.min(100,f.st+14+f.a.car/10);f.dm=Math.max(0,f.dm-6)})}}
+function go(){rnd(pl,pc);fv()}
+function fv(){const P=F.p,e=F.end,bd=f=>{const d=cl(f.dm,0,100);return`<div class=c><div class=row><b>${f.n}</b><span class=m>${f.kd?f.kd+' KD, ':''}${f.ct?f.ct+' cut, ':''}${f.td} TD, ${f.sl} strikes</span></div><div class=m>Stamina ${Math.round(f.st)}%</div><div class=b><i style="width:${f.st}%"></i></div><div class=m>Damage ${Math.round(d)}%</div><div class="b r"><i style="width:${d}%"></i></div></div>`},
+bt=(v,cur,n)=>`<button class="${v==cur?'p':''}" onclick="${n}='${v}';fv()">${v}</button>`;
+$('app').innerHTML=`<h1>${F.t?'👑 Title fight':'Fight night'}</h1>${bd(P)}${bd(F.o)}<div class="c lg" id=fl>${F.lg.slice(-16).map(s=>`<p>${s}</p>`).join('')}</div>`+
+(e?`<div class=c><b>${e[0]?e[0].n+' wins by '+e[1]:'Draw'}${e[2]?', round '+e[2]:''}</b></div><button class=p style=width:100% onclick=fin()>Continue</button>`:
+`<h2>Round ${F.rd} of ${F.rds}, ${F.pos=='S'?'standing':F.top==P?'you’re on top':'you’re on the bottom'}</h2><div class=g>${['Strike','Counter','Wrestle','Submit'].map(a=>bt(a,pl,'pl')).join('')}</div><div class="g g3" style=margin-top:6px>${['Safe','Normal','Fire'].map(a=>bt(a,pc,'pc')).join('')}</div><p class=m>Strike trades and hunts the KO. Counter is patient and efficient. Wrestle chases takedowns and ground-and-pound. Submit hunts chokes and joints. Fire pace hits harder but burns stamina.</p><button class=p style=width:100%;margin-top:6px onclick=go()>Fight round ${F.rd}</button>`);
+const l=$('fl');if(l)l.scrollTop=l.scrollHeight}
+function fin(){const[w,m]=F.end,o=F.oo,P=F.p,win=w===P,dr=!w,ko=/KO/.test(m),sb=/Sub/.test(m),fn=ko||sb,r=G.r;
+let pay=2000+Math.pow(51-(G.rank||1),2)*40+G.fame*60;if(F.t)pay*=2;if(win)pay*=fn?2.5:2;pay=Math.round(pay);G.$+=pay;
+if(win){r.w++;ko?r.ko++:sb?r.sb++:r.dc++}else if(!dr){r.l++;if(ko){r.kl++;G.a.chn=Math.max(20,G.a.chn-ri(1,3))}}
+G.fame=Math.max(0,G.fame+(win?ri(3,6)+(fn?4:0)+(F.t?10:0):dr?0:-2));
+if(win){if(F.t){G.rank=0;G.ch++}else G.rank=Math.max(1,Math.min(G.rank-ri(1,3),o.rk))}else if(!dr)G.rank=G.rank==0?1:Math.min(50,G.rank+(F.t?ri(1,2):ri(2,6)));
+const ij=Math.round((Math.floor(P.dm/16)+(!win&&fn?ri(2,5):0)+(R()<.2?ri(1,4):0))*(1-G.U.phy*.12));G.inj=ij;G.fat=Math.min(100,G.fat+30);
+G.lg.unshift((win?'🏆 Win':dr?'Draw':'❌ Loss')+' vs '+o.n+' by '+m+(F.end[2]?' in round '+F.end[2]:'')+'. Purse '+fm(pay)+(ij?'. Injured '+ij+' weeks':'')+(win&&F.t?'. You are champion!':'.'));
+for(let i=0;i<2;i++){G.wk++;tick()}
+mkOff();sv();G.age>=43?hof():hub()}
+function ret(b){if(!b.dataset.x){b.dataset.x=1;b.textContent='Tap again to confirm retirement';return}hof()}
+function hof(){const x=G,s=Math.round(x.r.w*10+x.r.ko*3+x.r.sb*3+x.ch*60+x.fame-x.r.l*3+(x.rank==0?50:0)),t=s>1200?'All-time great, Hall of Fame':s>700?'Star of the sport':s>350?'Contender':s>120?'Regional legend':'Journeyman';
+$('app').innerHTML=`<h1>Career over</h1><div class=c><b>${x.n}</b><p class=m>${WC[x.wc]}, retired at ${x.age}</p><p>Record ${x.r.w}-${x.r.l} (${x.r.ko} KO, ${x.r.sb} SUB, ${x.r.dc} DEC)<br>Title wins ${x.ch}<br>Bank ${fm(x.$)}<br>Legacy score ${s}</p><h1>${t}</h1></div><button class=p style=width:100% onclick=nw()>Start a new career</button>`;try{localStorage.removeItem('olg')}catch(e){}}
+// Octagon Legacy: expanded career-life layer
+let OL_TAB='home';
+const OL_NAMES=['Coach Miller','Marcus (training partner)','Your manager','MMA Weekly','Your rival'];
+function olInit(){if(!G)return;G.day=G.day||1;G.cashlog=G.cashlog||[];G.phone=G.phone||[{from:'Coach Miller',msg:'Welcome to the team. Consistency is everything. Check the training schedule.',day:1,read:false},{from:'Your manager',msg:'I will keep an eye out for opportunities. Build your record and your profile.',day:1,read:false}];G.posts=G.posts||[{who:'MMA Weekly',body:'A new prospect is beginning their professional journey. Keep an eye on this one.',likes:12}];G.rel=G.rel||{coach:50,team:45,manager:50,rival:0};G.life=G.life||{home:'Shared apartment',car:'No car',mood:70,energy:70};G.sponsors=G.sponsors||0;G.gymName=G.gymName||'Independent MMA Gym';G.nextEvent=G.nextEvent||'Regional MMA event';G.events=G.events||[];}
+function olSave(){olInit();sv()}
+function olMsg(from,msg){G.phone.unshift({from,msg,day:G.day,read:false});G.phone=G.phone.slice(0,30)}
+function olPost(who,body,likes){G.posts.unshift({who,body,likes});G.posts=G.posts.slice(0,20)}
+function olDay(label,fee=0){G.day++;G.life.mood=cl(G.life.mood+ri(-2,3));G.life.energy=cl(G.life.energy+ri(-3,3));if(fee)G.$-=fee; if(G.day%7===0){G.wk++;G.fat=Math.max(0,G.fat-5);if(G.inj>0)G.inj--;} if(R()<.24){const e=pk([{from:'Marcus (training partner)',msg:'Good session today. We should get some extra rounds in this week.'},{from:'Your manager',msg:'There is some interest in you. Keep winning and stay active.'},{from:'MMA Weekly',msg:'The regional scene is heating up. Several prospects are looking for their next fight.'}]);olMsg(e.from,e.msg)}G.events.unshift('Day '+G.day+': '+label);G.events=G.events.slice(0,12);olSave()}
+function olAction(kind){olInit();if(kind==='rest'){olDay('You took a quiet recovery day.');G.fat=Math.max(0,G.fat-12);G.life.energy=cl(G.life.energy+12);G.life.mood=cl(G.life.mood+5)}
+if(kind==='friends'){if(G.$<35)return alert('You need $35 for this activity.');olDay('You spent time with friends.',35);G.life.mood=cl(G.life.mood+14);G.rel.team=cl(G.rel.team+2);}
+if(kind==='meal'){if(G.$<20)return alert('You need $20.');olDay('You went out for a meal.',20);G.life.mood=cl(G.life.mood+7);G.life.energy=cl(G.life.energy+5)}
+if(kind==='media'){olDay('You appeared on an MMA podcast.');G.fame+=2;olPost(G.n,'Great conversation today. Focused on the next chapter. #MMA',ri(20,180));G.rel.manager=cl(G.rel.manager+3)}
+if(kind==='shopping'){if(G.$<150)return alert('You need $150.');olDay('You bought some new clothes.',150);G.life.mood=cl(G.life.mood+9)}
+if(kind==='spar'){if(G.inj>0)return alert('Recover from your injury before sparring.');olDay('You completed a controlled sparring session.');G.fat=cl(G.fat+12);G.a.iq=cl(G.a.iq+.25,20,99);G.rel.team=cl(G.rel.team+4);}
+if(kind==='film'){olDay('You studied footage and reviewed your last performance.');G.a.iq=cl(G.a.iq+.35,20,99);G.fat=Math.max(0,G.fat-2)}
+if(kind==='coach'){if(G.$<100)return alert('You need $100 for a private coaching session.');olDay('You booked a private coaching session.',100);G.a.iq=cl(G.a.iq+.5,20,99);G.rel.coach=cl(G.rel.coach+5)}
+if(kind==='sponsor'){if(G.fame<8)return alert('Build more popularity before approaching sponsors.');G.sponsors++;G.$+=500;olDay('You secured a small sponsorship deal.');olMsg('Your manager','Good news: we secured a $500 sponsorship payment. More opportunities should follow as your profile grows.');}
+if(kind==='car'){if(G.$<4500)return alert('You need $4,500.');G.$-=4500;G.life.car='Used sports coupe';G.life.mood=cl(G.life.mood+10);olDay('You bought a used sports coupe.');}
+if(kind==='home'){if(G.$<12000)return alert('You need $12,000.');G.$-=12000;G.life.home='Private city apartment';G.life.mood=cl(G.life.mood+12);olDay('You moved into your own apartment.');}
+if(kind==='reply'){G.phone.forEach(m=>m.read=true);G.rel.manager=cl(G.rel.manager+1);olDay('You caught up on your messages.');}
+olSave();hub()}
+function olTab(t){OL_TAB=t;hub()}
+function olPhone(){return `<div class=c><div class=row><b>Messages</b><span class=m>${G.phone.filter(m=>!m.read).length} unread</span></div>${G.phone.slice(0,10).map((m,i)=>`<div style="border-top:1px solid var(--bd);padding:9px 0"><div class=row><b>${m.from}</b><span class=m>Day ${m.day}</span></div><p>${m.msg}</p><button onclick="olRead(${i})">${m.read?'Read':'Mark read'}</button></div>`).join('')}</div><div class=c><b>Social feed</b>${G.posts.slice(0,8).map(p=>`<div style="border-top:1px solid var(--bd);padding:9px 0"><b>${p.who}</b><p>${p.body}</p><span class=m>♥ ${p.likes}</span></div>`).join('')}<button class=p style="width:100%" onclick="olPostAction()">Publish a post</button></div>`}
+function olRead(i){G.phone[i].read=true;olSave();hub()}
+function olPostAction(){const choices=['Big week ahead. Back to work.','Respect to everyone putting in the rounds.','Focused on improving every single day.','The goal never changes.'];olPost(G.n,pk(choices),ri(15,250));G.fame+=1;olDay('You posted an update for your fans.');hub()}
+function olCareer(){return `<div class=c><b>Career overview</b><div class=g><div>Record<br><b>${G.r.w}-${G.r.l}</b></div><div>Ranking<br><b>${G.rank===0?'Champion':'#'+G.rank}</b></div><div>Popularity<br><b>${G.fame}</b></div><div>Bank balance<br><b>${fm(G.$)}</b></div></div><p class=m>Next target: ${G.rank===0?'Defend your championship':G.rank<=5?'Earn a title opportunity':'Build your record and climb the rankings'}.</p></div><h2>Training week</h2><div class=g>${TR.map((t,i)=>`<button ${G.inj&&i<5?'disabled':''} onclick="tr(${i})">${t[0]}</button>`).join('')}<button onclick="rs()">Rest and recover</button></div><h2>Fight opportunities</h2>${G.offers.map((o,i)=>`<div class=c><div class=row><b>${o.rk?'#'+o.rk+' ':'Champion '}${o.n}</b><span class=m>${o.rec[0]}-${o.rec[1]}</span></div><p class=m>${o.ar} · Striking ${lab(o.a.str)} · Wrestling ${lab(o.a.wre)} · Jiu-Jitsu ${lab(o.a.bjj)}</p><button class=p style="width:100%" ${G.inj?'disabled':''} onclick="acc(${i})">Accept fight and start camp</button></div>`).join('')}`}
+function olGym(){return `<div class=c><b>${G.gymName}</b><p class=m>Team relationships and development matter. Training too hard without recovery increases fatigue and injury risk.</p><div class=row><span>Coach relationship</span><b>${Math.round(G.rel.coach)}/100</b></div><div class=b><i style="width:${G.rel.coach}%"></i></div><div class=row><span>Team chemistry</span><b>${Math.round(G.rel.team)}/100</b></div><div class=b><i style="width:${G.rel.team}%"></i></div></div><div class=g><button onclick="olAction('spar')">Controlled sparring</button><button onclick="olAction('film')">Film study</button><button onclick="olAction('coach')">Private coaching ($100)</button></div><h2>Training upgrades</h2><div class="g g3">${[['gym','Gym'],['phy','Physio'],['coach','Coach']].map(([k,n])=>`<button ${G.U[k]>=3?'disabled':''} onclick="up('${k}')">${n} L${G.U[k]}<br><span class=m>${G.U[k]>=3?'Max':fm(5000*Math.pow(5,G.U[k]))}</span></button>`).join('')}</div>`}
+function olLife(){return `<div class=c><b>Personal life</b><div class=row><span>Home</span><b>${G.life.home}</b></div><div class=row><span>Transport</span><b>${G.life.car}</b></div><div class=row><span>Mood</span><b>${Math.round(G.life.mood)}%</b></div><div class=b><i style="width:${G.life.mood}%"></i></div><div class=row><span>Energy</span><b>${Math.round(G.life.energy)}%</b></div><div class=b><i style="width:${G.life.energy}%"></i></div></div><h2>What do you want to do today?</h2><div class=g><button onclick="olAction('rest')">Relax and recover</button><button onclick="olAction('friends')">See friends ($35)</button><button onclick="olAction('meal')">Go for a meal ($20)</button><button onclick="olAction('shopping')">Buy clothes ($150)</button><button onclick="olAction('media')">Podcast appearance</button><button onclick="olAction('sponsor')">Approach sponsors</button></div><h2>Lifestyle purchases</h2><div class=g><button onclick="olAction('car')">Buy used car ($4,500)</button><button onclick="olAction('home')">Private apartment ($12,000)</button></div><h2>Recent events</h2><div class=c>${G.events.slice(0,8).map(e=>`<p>${e}</p>`).join('')||'<p class=m>No recent events.</p>'}</div>`}
+function hub(){olInit();const x=G;const tabs=[['home','Home'],['career','Career'],['gym','Gym'],['phone','Phone'],['life','Lifestyle']];const content=OL_TAB==='career'?olCareer():OL_TAB==='gym'?olGym():OL_TAB==='phone'?olPhone():OL_TAB==='life'?olLife():`<div class=c><div class=row><b>${x.n}</b><span class=m>${WC[x.wc]} · Age ${x.age}</span></div><div class=g><div><b>${x.r.w}-${x.r.l}</b><div class=m>Professional record</div></div><div><b>${x.rank===0?'Champion':'#'+x.rank}</b><div class=m>Ranking</div></div><div><b>${fm(x.$)}</b><div class=m>Finances</div></div><div><b>${x.fame}</b><div class=m>Popularity</div></div></div></div><div class=c><b>Today's schedule</b><p>Day ${x.day} · Career week ${x.wk+1}</p><p class=m>${x.inj?'Recovery and rehabilitation':x.fat>65?'Recovery recommended':'Training, media or personal time available'}</p><div class=row><span>Fatigue</span><b>${Math.round(x.fat)}%</b></div><div class=b><i style="width:${x.fat}%"></i></div></div><div class=c><b>Latest notifications</b>${x.phone.slice(0,2).map(m=>`<p><b>${m.from}:</b> ${m.msg}</p>`).join('')}</div><div class=g><button onclick="olAction('rest')">Take a recovery day</button><button onclick="olAction('media')">Make a media appearance</button></div><h2>Recent career news</h2><div class=c>${x.lg.slice(0,5).map(s=>`<p>${s}</p>`).join('')}</div>`;
+$('app').innerHTML=`<h1>🥊 Octagon Legacy</h1><p class=m>Professional MMA career simulator</p><div class="c g g3" style="text-align:center"><div><b>${x.r.w}-${x.r.l}</b><div class=m>Record</div></div><div><b>${x.rank===0?'CHAMP':('#'+x.rank)}</b><div class=m>Rank</div></div><div><b>${fm(x.$)}</b><div class=m>Money</div></div></div><div class="g g3" style="margin-bottom:10px">${tabs.map(([k,n])=>`<button class="${OL_TAB===k?'p':''}" onclick="olTab('${k}')">${n}${k==='phone'&&x.phone.some(m=>!m.read)?' •':''}</button>`).join('')}</div>${content}<div class=c style="margin-top:12px"><p class=m>Career save is automatic · Day ${x.day} · Week ${x.wk+1}</p><button style="width:100%" onclick="ret(this)">Retire from MMA</button></div>`}
+
+
+const olStartOriginal=start, olContOriginal=cont; start=function(){olStartOriginal();olInit();OL_TAB='home';hub()}; cont=function(){olContOriginal();if(G){olInit();OL_TAB='home';hub()}};
+window.addEventListener('error', function(event) {
+  const app = document.getElementById('app');
+  if (app && !app.innerHTML.trim()) {
+    app.innerHTML = '<div style="padding:20px;font-family:system-ui"><h1>Octagon Legacy</h1><p>The game hit a startup error.</p><pre style="white-space:pre-wrap;color:#b91c1c"></pre><button onclick="location.reload()">Reload game</button></div>';
+    app.querySelector('pre').textContent = event.message || 'Unknown startup error';
+  }
+});
+try {
+  intro();
+  if (!document.getElementById('app').innerHTML.trim()) {
+    document.getElementById('app').innerHTML = '<h1>🥊 Octagon Legacy</h1><p>Game loaded. Start a new career below.</p><button class="p" onclick="intro()">Start</button>';
+  }
+} catch (error) {
+  document.getElementById('app').innerHTML = '<div style="padding:20px;font-family:system-ui"><h1>Octagon Legacy</h1><p>Startup error:</p><pre style="white-space:pre-wrap"></pre><button onclick="location.reload()">Reload</button></div>';
+  document.querySelector('#app pre').textContent = error.stack || error.message;
+}
+</script></body></html>
